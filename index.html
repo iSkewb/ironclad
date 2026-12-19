@@ -81,6 +81,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .drow.me{background:light-dark(#efe3c6,#262d29);border-radius:8px;padding:7px 8px;border-top:0}
 .who{display:flex;align-items:center;gap:6px;font-family:Grenze,serif;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{display:inline-block;font-family:Grenze,serif;font-weight:700;font-size:15px;padding:2px 9px;border-radius:999px;background:#1e2b25;color:var(--gold);margin-left:4px;white-space:nowrap}
+.army.act{box-shadow:0 0 0 3px var(--gold),0 2px 0 #0003}
+#map .tgt{cursor:pointer}#map .tgt circle{animation:tglow 1.1s ease-in-out infinite alternate}#map .tgt.on circle{animation:none}#map .tgt:hover circle{fill-opacity:.3}
+@keyframes tglow{from{stroke-opacity:.45}to{stroke-opacity:1}}
+#map .actring{animation:glow 1.4s ease-in-out infinite alternate}
 .ords{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin-top:10px}
 .ords button{display:grid;justify-items:center;gap:0;padding:6px 4px;font-size:14px;line-height:1.1;background:linear-gradient(#5a4632,#3b2c1c)}.oi{font-size:22px;line-height:1.2}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pick button{background:light-dark(#efe3c6,#2b2a22);color:var(--ink);box-shadow:none;border:2px solid var(--line);display:inline-flex;align-items:center;gap:4px;font-size:15px}
@@ -358,7 +362,15 @@ function mapSVG(view){
   const d=`x1="${a.x+dx*k}" y1="${a.y+dy*k}" x2="${b.x-dx*k}" y2="${b.y-dy*k}"`,sup=s.ord.t==='sup',dash=sup?'stroke-dasharray="12 9"':'';
   const cl=anim?(sup?` class="fade"`:` class="draw" pathLength="1"`)+` style="animation-delay:${(ak++)*.15}s"`:'';
   h+=`<line ${d} stroke="#1a130d" stroke-width="11" ${dash} stroke-linecap="round"${cl}/><line ${d} stroke="${P[s.o].color}" stroke-width="7" ${dash} stroke-linecap="round" marker-end="url(#a${s.o})"${cl}/>`});
- return h+over+`<rect x="-440" y="-440" width="880" height="880" fill="url(#vig)" pointer-events="none"/>`}
+ let taps='';const act=tapOn&&view==='private'?S.stacks.find(s=>s.id===actId&&s.o===me):null;
+ if(act){const ar=R[act.r],o=act.ord,sup=o.t==='sup',opts=sup?ADJ[act.r]:legalMoves(act);
+  taps+=`<circle class="actring" cx="${ar.x}" cy="${ar.y}" r="52" fill="none" stroke="#ffd76a" stroke-width="5"/>`;
+  if(o.t!=='trib')opts.forEach(r=>{const q=R[r],on=(o.t==='move'||sup)&&o.to===r;
+   taps+=`<g class="tgt${on?' on':''}" data-tap="${r}" role="button" aria-label="${(sup?'Support at ':'Move to ')+esc(rn(r))}"><circle cx="${q.x}" cy="${q.y}" r="58" fill="#ffd76a" fill-opacity="${on?.28:.1}" stroke="${sup?'#9fd0ff':'#ffd76a'}" stroke-width="${on?7:4}" ${on?'':'stroke-dasharray="10 7"'}/></g>`})}
+ return h+over+taps+`<rect x="-440" y="-440" width="880" height="880" fill="url(#vig)" pointer-events="none"/>`}
+let tapOn=false,actId=null;
+$('map').addEventListener('click',e=>{const g=e.target.closest('[data-tap]');if(!g||!tapOn)return;const s=S.stacks.find(x=>x.id===actId&&x.o===me);if(!s)return;const r=+g.dataset.tap;
+ if(s.ord.t!=='move'&&s.ord.t!=='sup')s.ord={t:'move',to:r};else s.ord.to=r;AU.sfx('tick');render()});
 /* the lobby map: seats light up as players join */
 function lobbyMap(seats){const n=Math.max(3,Math.min(6,seats.length||4)),cur=S;buildMap(n,true);
  S={players:Array.from({length:n},(x,i)=>({name:seats[i]?.name||'',color:seats[i]?COLORS[i]:'#6d6152',cap:i})),own:R.map((r,i)=>i<n?i:null),stacks:[],basic:true};
@@ -488,6 +500,8 @@ function render(){
   setTimeout(()=>playFights(()=>{const was=staging;staging=false;slideK=rk;render();
    if(was&&prevS.own.some((o,i)=>o!==S.own[i]&&S.own[i]!==null))AU.sfx('bell',.6);if(S.phase==='end')celebrate();else AU.mood('calm')}),50)}
  const view=S.phase==='orders'?'private':S.phase==='reveal'?'reveal':'public';
+ tapOn=S.phase==='orders'&&me>=0&&!(subs[S.players[me].tab]?.round===S.round&&subs[S.players[me].tab]?.gid===S.gid);
+ if(tapOn){const mine=S.stacks.filter(s=>s.o===me);if(!mine.some(s=>s.id===actId))actId=mine[0]?.id??null}
  if(staging){const cur=S;S=prevS;const h=mapSVG('reveal');S=cur;drawMap(h)}else drawMap(mapSVG(view));
  const logC=S.log.length?`<div class="card log">${S.log.map(l=>`<p>${l}</p>`).join('')}</div>`:'';
  const hb=(t)=>host()?`<button class="go" id="b">${t}</button>`:wait('Waiting for the host.');
@@ -517,11 +531,12 @@ ${S.basic?'':`<p><b>Siege:</b> hold every region next to an enemy Hall. They los
    const who=o.t==='sup'||o.t==='trib'?`<div class="pick" role="group" aria-label="${o.t==='sup'?'Support':'Pay'} which player">${S.players.map((q,i)=>o.t==='trib'&&i===me?'':`<button data-ofor="${s.id}:${i}" aria-pressed="${o.for===i}" style="color:${q.color}"><svg viewBox="-12 -12 24 24" width="18" height="18" aria-hidden="true">${sig(i,0,0,1,q.color)}</svg>${esc(q.name)}</button>`).join('')}</div>`:'';
    const canMus=s.r!==p.cap&&!R[s.r].s&&!mine.some(x=>x!==s&&x.ord.t==='mus');
    const OB=[['hold','🛡','Hold','Stay and defend'],['move','➜','Move','Move to a neighbor'],['sup','✚','Support','Add strength to a fight next door'],...(canMus?[['mus','⚑','Muster','+2 chips, but defend at half strength']]:[]),['trib','⛀','Tribute','Give these chips to another player']];
-   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${rn(s.r)}</b><span class="tag" title="Strength">⚔ ${sum(s)}</span></div><div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}</div>
+   return `<div class="card army${s.id===actId?' act':''}" data-army="${s.id}"><div class="row" style="justify-content:space-between"><b>${rn(s.r)}</b><span class="tag" title="Strength">⚔ ${sum(s)}</span></div><div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}</div>
    <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}" title="Split the picked chips into a new army">✂ Split</button>`:''}${twins.length?`<button data-merge="${s.id}" title="Merge your armies here">⧉ Merge</button>`:''}</div>
    <div class="ords" role="group" aria-label="Order">${OB.map(([v,ic,l,t])=>`<button data-ot="${s.id}:${v}" aria-pressed="${o.t===v}" title="${t}"><span class="oi">${ic}</span>${l}</button>`).join('')}</div>${tgt}${who}</div>`}).join('')+
   `<button class="go" id="lock">Lock in orders</button>`;
   const find=id=>S.stacks.find(s=>s.id===+id);
+  P.querySelectorAll('[data-army]').forEach(el=>el.addEventListener('pointerdown',()=>{if(actId!==+el.dataset.army){actId=+el.dataset.army;drawMap(mapSVG('private'));P.querySelectorAll('.army').forEach(c=>c.classList.toggle('act',c===el))}}));
   P.querySelectorAll('[data-post]').forEach(el=>el.onclick=()=>{place(me,+el.dataset.post);AU.sfx('chip');AU.sfx('chip',.08);render()});
   const arg=el=>{const[a,b]=el.split(':');return[find(a),b]};
   P.querySelectorAll('[data-ot]').forEach(el=>el.onclick=()=>{const[s,t]=arg(el.dataset.ot);AU.sfx('tick');if(s.ord.t===t)return;
