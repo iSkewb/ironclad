@@ -81,6 +81,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .drow.me{background:light-dark(#efe3c6,#262d29);border-radius:8px;padding:7px 8px;border-top:0}
 .who{display:flex;align-items:center;gap:6px;font-family:Grenze,serif;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{display:inline-block;font-family:Grenze,serif;font-weight:700;font-size:15px;padding:2px 9px;border-radius:999px;background:#1e2b25;color:var(--gold);margin-left:4px;white-space:nowrap}
+.ords{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin-top:10px}
+.ords button{display:grid;justify-items:center;gap:0;padding:6px 4px;font-size:14px;line-height:1.1;background:linear-gradient(#5a4632,#3b2c1c)}.oi{font-size:22px;line-height:1.2}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pick button{background:light-dark(#efe3c6,#2b2a22);color:var(--ink);box-shadow:none;border:2px solid var(--line);display:inline-flex;align-items:center;gap:4px;font-size:15px}
+.ords button[aria-pressed=true],.pick button[aria-pressed=true]{background:linear-gradient(#ad3a30,#7a231d);color:#fff;border-color:#2a1f16;box-shadow:0 0 0 2px var(--gold)}
+.pick button[aria-pressed=true] svg *{stroke:#fff}.pick button[aria-pressed=true] svg [fill]:not([fill=none]){fill:#fff}
 [data-post]{background:linear-gradient(#3d5a4a,#24382e)}
 #ban p{display:inline-block;margin:6px 0 0;padding:3px 16px;border-radius:6px;background:#1e2b25e6;border:2px solid #3b2f24;color:var(--gold);font-family:Grenze,serif;font-weight:700;font-size:clamp(16px,2.6vw,24px)}
 #map .wave{animation:wave 8s linear infinite}@keyframes wave{to{transform:translateX(-80px)}}
@@ -508,19 +513,21 @@ ${S.basic?'':`<p><b>Siege:</b> hold every region next to an enemy Hall. They los
   P.innerHTML=top+E+`<div class="card"><div class="row" style="justify-content:space-between"><h2>Your orders</h2><span class="tag" title="Players locked in">🔒 ${w}/${S.players.length}</span></div>${p.obj?`<p style="margin:6px 0 0"><span class="tag" title="Secret objective, +${OBJ_V} at the end">★ ${objText(p)}</span></p>`:''}${lmOf('tower',me)?'<p class="muted">◬ Your Watchtower shows hidden chips next to it.</p>':''}</div>`+
   (p.pend?.length?`<div class="card" title="${siegeBy(me)>=0?'Your Hall is besieged: place them in any region you hold, or they are lost.':'Unplaced chips go to your Hall.'}"><div class="row" style="justify-content:space-between"><b>New chips</b><span class="tks">${p.pend.map(c=>tk(c.v)).join('')}</span></div><div class="row" style="margin-top:10px">${posts(me).map(r=>`<button data-post="${r}">${r===p.cap?'⌂ Hall':'♜ '+rn(r)}</button>`).join('')}</div></div>`:'')+
   mine.map(s=>{const twins=mine.filter(x=>x!==s&&x.r===s.r),mv=legalMoves(s),o=s.ord;
-   const tgt=o.t==='hold'||o.t==='mus'||o.t==='trib'?'':`<select data-to="${s.id}" aria-label="Target">${(o.t==='move'?mv:ADJ[s.r]).map(r=>`<option value="${r}" ${o.to===r?'selected':''}>${rn(r)}</option>`).join('')}</select>`;
-   const who=o.t==='sup'||o.t==='trib'?`<select data-for="${s.id}" aria-label="${o.t==='sup'?'Support':'Pay'} which player">${S.players.map((q,i)=>o.t==='trib'&&i===me?'':`<option value="${i}" ${o.for===i?'selected':''}>${esc(q.name)}</option>`).join('')}</select>`:'';
-   return `<div class="card"><b>${rn(s.r)}</b> · strength ${sum(s)}<div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}</div>
-   <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}">Split off picked</button>`:''}${twins.length?`<button data-merge="${s.id}">Merge stacks here</button>`:''}</div>
-   <div class="row" style="margin-top:8px"><select data-t="${s.id}" aria-label="Order"><option value="hold">Hold</option><option value="move" ${o.t==='move'?'selected':''}>Move</option><option value="sup" ${o.t==='sup'?'selected':''}>Support</option><option value="trib" ${o.t==='trib'?'selected':''}>Tribute (give these chips away)</option>${s.r!==p.cap&&!R[s.r].s&&!mine.some(x=>x!==s&&x.ord.t==='mus')?`<option value="mus" ${o.t==='mus'?'selected':''}>Muster (+2 chips, half defense)</option>`:''}</select>${tgt}${who}</div></div>`}).join('')+
+   const tgt=o.t==='hold'||o.t==='mus'||o.t==='trib'?'':`<div class="pick" role="group" aria-label="Target">${(o.t==='move'?mv:ADJ[s.r]).map(r=>`<button data-oto="${s.id}:${r}" aria-pressed="${o.to===r}">${R[r].s?'♜ ':''}${rn(r)}</button>`).join('')}</div>`;
+   const who=o.t==='sup'||o.t==='trib'?`<div class="pick" role="group" aria-label="${o.t==='sup'?'Support':'Pay'} which player">${S.players.map((q,i)=>o.t==='trib'&&i===me?'':`<button data-ofor="${s.id}:${i}" aria-pressed="${o.for===i}" style="color:${q.color}"><svg viewBox="-12 -12 24 24" width="18" height="18" aria-hidden="true">${sig(i,0,0,1,q.color)}</svg>${esc(q.name)}</button>`).join('')}</div>`:'';
+   const canMus=s.r!==p.cap&&!R[s.r].s&&!mine.some(x=>x!==s&&x.ord.t==='mus');
+   const OB=[['hold','🛡','Hold','Stay and defend'],['move','➜','Move','Move to a neighbor'],['sup','✚','Support','Add strength to a fight next door'],...(canMus?[['mus','⚑','Muster','+2 chips, but defend at half strength']]:[]),['trib','⛀','Tribute','Give these chips to another player']];
+   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${rn(s.r)}</b><span class="tag" title="Strength">⚔ ${sum(s)}</span></div><div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}</div>
+   <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}" title="Split the picked chips into a new army">✂ Split</button>`:''}${twins.length?`<button data-merge="${s.id}" title="Merge your armies here">⧉ Merge</button>`:''}</div>
+   <div class="ords" role="group" aria-label="Order">${OB.map(([v,ic,l,t])=>`<button data-ot="${s.id}:${v}" aria-pressed="${o.t===v}" title="${t}"><span class="oi">${ic}</span>${l}</button>`).join('')}</div>${tgt}${who}</div>`}).join('')+
   `<button class="go" id="lock">Lock in orders</button>`;
   const find=id=>S.stacks.find(s=>s.id===+id);
   P.querySelectorAll('[data-post]').forEach(el=>el.onclick=()=>{place(me,+el.dataset.post);AU.sfx('chip');AU.sfx('chip',.08);render()});
-  P.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>AU.sfx('tick')));
-  P.querySelectorAll('[data-t]').forEach(el=>el.onchange=()=>{const s=find(el.dataset.t),t=el.value;
+  const arg=el=>{const[a,b]=el.split(':');return[find(a),b]};
+  P.querySelectorAll('[data-ot]').forEach(el=>el.onclick=()=>{const[s,t]=arg(el.dataset.ot);AU.sfx('tick');if(s.ord.t===t)return;
    s.ord=t==='hold'||t==='mus'?{t}:t==='move'?{t,to:legalMoves(s)[0]}:t==='trib'?{t,for:S.players.findIndex((q,i)=>i!==me)}:{t,to:ADJ[s.r][0],for:me};render()});
-  P.querySelectorAll('[data-to]').forEach(el=>el.onchange=()=>{find(el.dataset.to).ord.to=+el.value;render()});
-  P.querySelectorAll('[data-for]').forEach(el=>el.onchange=()=>{find(el.dataset.for).ord.for=+el.value;render()});
+  P.querySelectorAll('[data-oto]').forEach(el=>el.onclick=()=>{const[s,r]=arg(el.dataset.oto);AU.sfx('tick');s.ord.to=+r;render()});
+  P.querySelectorAll('[data-ofor]').forEach(el=>el.onclick=()=>{const[s,i]=arg(el.dataset.ofor);AU.sfx('tick');s.ord.for=+i;render()});
   P.querySelectorAll('[data-dosplit],[data-merge]').forEach(el=>el.addEventListener('click',()=>AU.sfx('chip')));
   P.querySelectorAll('[data-dosplit]').forEach(el=>el.onclick=()=>{const s=find(el.dataset.dosplit);
    const idx=[...P.querySelectorAll(`[data-split="${s.id}"]:checked`)].map(x=>+x.value);if(!idx.length||idx.length===s.chips.length)return;
