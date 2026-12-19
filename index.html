@@ -69,6 +69,19 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 #ban.show{animation:ban 2.4s ease-out both}
 @keyframes ban{0%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}14%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.98)}}
 #ban h2{font-size:clamp(42px,9vw,92px);color:var(--birch);text-shadow:0 4px 0 #1a130d,0 0 40px #000}
+/* drawn chips */
+.tks{display:inline-flex;gap:6px;flex-wrap:wrap}
+.tk{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;background:#efe3c6;color:#2a1f16;border:3px solid #1a130d;font-family:Grenze,serif;font-weight:700;font-size:22px;box-shadow:0 3px 0 #0006,inset 0 -3px 0 #0002}
+.tk input{position:absolute;opacity:0;pointer-events:none}label.tk{position:relative;cursor:pointer;transition:transform .15s}label.tk:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}label.tk:has(input:checked){transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold),0 6px 0 #0005}
+.tk.mine{color:#f0cf72;border-style:dashed}
+.tk.dn{background:#2b2119;color:#9c8866;border-color:#c9a24a}.tk.empty{background:none;border-style:dashed;border-color:var(--line);color:var(--line);box-shadow:none}
+.tk.pop{animation:drawin .55s cubic-bezier(.2,1.5,.4,1) both}@keyframes drawin{from{transform:translate(-60px,-30px) scale(.3) rotate(-160deg);opacity:0}}
+.bagrow{display:flex;align-items:center;gap:10px;margin-bottom:4px}.bagn{font-family:Grenze,serif;font-size:32px;font-weight:700}
+.drow{display:grid;grid-template-columns:minmax(0,8em) 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--line)}
+.drow.me{background:light-dark(#efe3c6,#262d29);border-radius:8px;padding:7px 8px;border-top:0}
+.who{display:flex;align-items:center;gap:6px;font-family:Grenze,serif;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-family:Grenze,serif;font-weight:700;font-size:15px;padding:2px 9px;border-radius:999px;background:#1e2b25;color:var(--gold);margin-left:4px;white-space:nowrap}
+[data-post]{background:linear-gradient(#3d5a4a,#24382e)}
 #ban p{display:inline-block;margin:6px 0 0;padding:3px 16px;border-radius:6px;background:#1e2b25e6;border:2px solid #3b2f24;color:var(--gold);font-family:Grenze,serif;font-weight:700;font-size:clamp(16px,2.6vw,24px)}
 #map .wave{animation:wave 8s linear infinite}@keyframes wave{to{transform:translateX(-80px)}}
 #map .fog{animation:fog 80s ease-in-out infinite alternate}@keyframes fog{from{transform:translateX(-140px)}to{transform:translateX(140px)}}
@@ -206,9 +219,8 @@ function startRound(){
  S.round++;S.log=[];if(S.disc.length){S.bag=shuffle(S.bag.concat(S.disc));S.disc=[]}
  const top=Math.max(...S.players.map(p=>p.score)),lead=S.players.filter(p=>p.score===top).length===1&&top>0?S.players.findIndex(p=>p.score===top):-1;
  byScore().forEach(i=>{const p=S.players[i],sg=siegeBy(i)>=0,fg=lmOf('forge',i);const k=Math.max(sg?0:1,(sg?0:1)+held(i)+(fg?1:0)-(i===lead?1:0));p.pend=drawN(k);
-  const why=[i===lead?'points leader: one fewer':'',fg?'The Forge: +1':'',sg?'Hall besieged: no Hall chip':''].filter(Boolean).join(', ');
-  S.log.push(`${pname(i)} drew ${p.pend.length} reinforcement chip${p.pend.length===1?'':'s'}${p.pend.length<k?' (the bag ran short)':''}${why?' ('+why+')':''}.`)});
- S.log.push(`${S.bag.length} chips left in the bag.`);
+  p.drew={k,n:p.pend.length,why:[i===lead?'lead':'',fg?'forge':'',sg?'siege':''].filter(Boolean)}});
+ S.bagLeft=S.bag.length;
  S.phase='talk';commit()}
 
 function place(i,r){const p=S.players[i];if(!p.pend?.length)return;let s=S.stacks.find(s=>s.o===i&&s.r===r);
@@ -439,6 +451,13 @@ function onPhase(){const pk=S?S.gid+'|'+S.round+'|'+S.phase:ROOM?'lobby':'title'
  else if(ph==='orders'){banner('Seal your orders','Hidden until everyone locks in');AU.sfx('roll')}
  else if(ph==='reveal'){banner('Reveal!','Every order at once');AU.sfx('horn2')}}
 const hist=()=>{const h=(S.history||[]).slice(0,-1).reverse();return h.length?`<div class="card"><h2>Earlier rounds</h2>${h.map(x=>`<details><summary>Round ${x.round}</summary><div class="log">${x.log.map(l=>`<p>${l}</p>`).join('')}</div></details>`).join('')}</div>`:''};
+let drawK='';
+const tk=(v,j,pop)=>`<span class="tk${v==null?' dn':''}${pop?' pop':''}"${pop?` style="animation-delay:${.25+j*.12}s"`:''}>${v==null?'?':v}</span>`;
+const TAG={lead:['♛ −1','Points leader draws one fewer'],forge:['⚒ +1','The Forge: one extra chip'],siege:['⛓ −1','Hall besieged: no Hall chip'],short:['bag empty','The bag ran out']};
+function drawCard(pop){const order=S.players.map((p,i)=>i).sort((a,b)=>(b===me)-(a===me));
+ return `<div class="card"><div class="bagrow" title="Chips left in the bag"><svg viewBox="-32 -34 64 66" width="52" height="54" aria-hidden="true"><path d="M-9-27h18l-5 9c17 6 25 21 23 35-2 12-15 15-28 15s-26-3-28-15c-2-14 6-29 23-35z" fill="#8a6a45" stroke="#2a1f16" stroke-width="3" stroke-linejoin="round"/><path d="M-12-17h24" stroke="#c9a24a" stroke-width="4" stroke-linecap="round"/><path d="M-8 8h16" stroke="#6a5139" stroke-width="3"/></svg><span class="bagn">${S.bagLeft??S.bag.length}</span></div>
+ ${order.map(i=>{const p=S.players[i],d=p.drew||{n:0,k:0,why:[]},ch=i===me?(p.pend||[]).map(c=>c.v):Array(d.n).fill(null),tags=[...d.why,...(d.n<d.k?['short']:[])];
+  return `<div class="drow${i===me?' me':''}"><span class="who" style="color:${p.color}"><svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true">${sig(i,0,0,1,p.color)}</svg>${esc(p.name)}</span><span class="tks">${ch.length?ch.map((v,j)=>tk(v,j,pop)).join(''):'<span class="tk empty">0</span>'}</span><span>${tags.map(t=>`<span class="tag" title="${TAG[t][1]}">${TAG[t][0]}</span>`).join('')}</span></div>`}).join('')}</div>`}
 function render(){
  const P=$('panel'),E=err?`<div class="card" style="border-color:var(--blood)">${esc(err)}</div>`:'';
  if(!db){drawMap(null);P.innerHTML=E+`<div class="card"><h2>Connecting…</h2>${wait('Connecting to the game server…')}</div>`;return}
@@ -479,22 +498,24 @@ function render(){
 ${S.basic?'':`<p><b>Siege:</b> hold every region next to an enemy Hall. They lose their free Hall chip and can't place reinforcements there.</p>
 <p><b>Landmarks:</b> ⚒ The Forge gives +1 chip a round. ◬ Watchtower counts as a Stronghold and shows hidden chips next to it. ✦ Runestone gives +1 point a round. The Forge and Runestone are not Strongholds.</p>`}
 <p><b>Scoring:</b> 1 point per Stronghold each round, and The Crown in the center scores 3; round 8 counts double.${S.basic?'':' Secret objective +5 at the end.'}</p></div></details></div>`;
- if(S.phase==='talk')P.innerHTML=top+E+`<div class="card"><h2>Talk</h2><p>Make deals, threaten, bluff. Nothing is binding. When everyone is ready, the host starts secret orders.</p>${hb('Start secret orders')}</div>${logC}<div class="card">${scores()}</div>${rules}`;
+ if(S.phase==='talk'){const dk=S.gid+S.round,fresh=drawK!==dk;drawK=dk;
+  P.innerHTML=top+E+`<div class="card"><h2>Talk</h2><p class="muted">Deal, threaten, bluff. Nothing binds.</p>${hb('Seal orders')}</div>${S.round>1&&S.players.some(p=>p.drew)?drawCard(fresh):logC}<div class="card">${scores()}</div>${rules}`;
+  if(fresh&&S.round>1)(S.players[me]?.pend||[]).forEach((c,j)=>AU.sfx('chip',.25+j*.12))}
  else if(S.phase==='orders'&&(me<0||lockedIn(S.players[me]))){const w=S.players.filter(p=>!lockedIn(p)&&!skipped(p.tab)).map(p=>esc(p.name));
   P.innerHTML=top+E+`<div class="card"><h2>${me<0?'Orders being written':'Orders locked in'}</h2>${me>=0?`<svg class="${sealK===S.gid+S.round?'':'stamp'}" viewBox="-44 -44 88 88" aria-hidden="true" style="width:84px;height:84px;display:block;margin:4px auto 0"><path d="M0-40C10-42 14-34 22-33S38-30 37-20 42-6 40 2 38 16 33 22 28 38 18 38 6 42-2 40-16 41-22 35-36 30-37 20-42 6-40-2-37-16-32-24-24-36-14-37-8-39 0-40Z" fill="#8f231c"/><circle r="26" fill="none" stroke="#c2463b" stroke-width="3"/>${sig(me,0,0,1.6,'#e3a49a')}</svg>`:''}<p>Waiting for: <b>${w.join(', ')||'everyone is in'}</b></p>${host()&&w.length&&me>=0?`<button id="skipb">Skip ${w.length===1?w[0]:'them'} this round</button>${wait('Their armies will hold.')}`:''}${me<0&&!watching?wait("You're not seated in this game. If you're rejoining, the host's window has to be open to let you back in."):''}</div>`;
   if($('skipb'))$('skipb').onclick=()=>db.doc(`rooms/${ROOM}/meta/skip`).set({gid:S.gid,round:S.round,tabs:S.players.filter(p=>!lockedIn(p)).map(p=>p.tab)})}
  else if(S.phase==='orders'){const mine=S.stacks.filter(s=>s.o===me),p=S.players[me],w=S.players.filter(lockedIn).length;
-  P.innerHTML=top+E+`<div class="card"><h2>${pname(me)}'s orders</h2><p class="muted">${p.obj?`Secret objective: <b>${objText(p)}</b> (+${OBJ_V}).`:'Basic mode: no secret objectives.'}${lmOf('tower',me)?' Your Watchtower reveals hidden chips next to it.':''} Gold numbers with dashed rims on the map are your chips that others can't see yet. ${w} of ${S.players.length} locked in.</p></div>`+
-  (p.pend?.length?`<div class="card"><b>Reinforcements</b><div class="row" style="margin:8px 0">${p.pend.map(c=>`<span class="chip hid" style="color:${p.color}">${c.v}</span>`).join('')}</div><div class="row"><select id="post" aria-label="Where to place">${posts(me).map(r=>`<option value="${r}">${r===p.cap?'Your Hall':rn(r)}</option>`).join('')}</select><button id="place">Place here</button></div><p class="muted">${siegeBy(me)>=0?'Your Hall is besieged: place them in any region you hold, or they are lost.':'Place them at your Hall or any Stronghold you hold. Unplaced chips go to your Hall.'}</p></div>`:'')+
+  P.innerHTML=top+E+`<div class="card"><div class="row" style="justify-content:space-between"><h2>Your orders</h2><span class="tag" title="Players locked in">🔒 ${w}/${S.players.length}</span></div>${p.obj?`<p style="margin:6px 0 0"><span class="tag" title="Secret objective, +${OBJ_V} at the end">★ ${objText(p)}</span></p>`:''}${lmOf('tower',me)?'<p class="muted">◬ Your Watchtower shows hidden chips next to it.</p>':''}</div>`+
+  (p.pend?.length?`<div class="card" title="${siegeBy(me)>=0?'Your Hall is besieged: place them in any region you hold, or they are lost.':'Unplaced chips go to your Hall.'}"><div class="row" style="justify-content:space-between"><b>New chips</b><span class="tks">${p.pend.map(c=>tk(c.v)).join('')}</span></div><div class="row" style="margin-top:10px">${posts(me).map(r=>`<button data-post="${r}">${r===p.cap?'⌂ Hall':'♜ '+rn(r)}</button>`).join('')}</div></div>`:'')+
   mine.map(s=>{const twins=mine.filter(x=>x!==s&&x.r===s.r),mv=legalMoves(s),o=s.ord;
    const tgt=o.t==='hold'||o.t==='mus'||o.t==='trib'?'':`<select data-to="${s.id}" aria-label="Target">${(o.t==='move'?mv:ADJ[s.r]).map(r=>`<option value="${r}" ${o.to===r?'selected':''}>${rn(r)}</option>`).join('')}</select>`;
    const who=o.t==='sup'||o.t==='trib'?`<select data-for="${s.id}" aria-label="${o.t==='sup'?'Support':'Pay'} which player">${S.players.map((q,i)=>o.t==='trib'&&i===me?'':`<option value="${i}" ${o.for===i?'selected':''}>${esc(q.name)}</option>`).join('')}</select>`:'';
-   return `<div class="card"><b>${rn(s.r)}</b> · strength ${sum(s)}<div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="chip ${c.u?'':'hid'}" style="color:${p.color}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" style="min-height:0">`:''}${c.v}${c.u?' (seen)':''}</label>`).join('')}</div>
-   <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}">Split off ticked</button>`:''}${twins.length?`<button data-merge="${s.id}">Merge stacks here</button>`:''}</div>
+   return `<div class="card"><b>${rn(s.r)}</b> · strength ${sum(s)}<div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}</div>
+   <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}">Split off picked</button>`:''}${twins.length?`<button data-merge="${s.id}">Merge stacks here</button>`:''}</div>
    <div class="row" style="margin-top:8px"><select data-t="${s.id}" aria-label="Order"><option value="hold">Hold</option><option value="move" ${o.t==='move'?'selected':''}>Move</option><option value="sup" ${o.t==='sup'?'selected':''}>Support</option><option value="trib" ${o.t==='trib'?'selected':''}>Tribute (give these chips away)</option>${s.r!==p.cap&&!R[s.r].s&&!mine.some(x=>x!==s&&x.ord.t==='mus')?`<option value="mus" ${o.t==='mus'?'selected':''}>Muster (+2 chips, half defense)</option>`:''}</select>${tgt}${who}</div></div>`}).join('')+
   `<button class="go" id="lock">Lock in orders</button>`;
   const find=id=>S.stacks.find(s=>s.id===+id);
-  if($('place'))$('place').onclick=()=>{place(me,+$('post').value);AU.sfx('chip');AU.sfx('chip',.08);render()};
+  P.querySelectorAll('[data-post]').forEach(el=>el.onclick=()=>{place(me,+el.dataset.post);AU.sfx('chip');AU.sfx('chip',.08);render()});
   P.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>AU.sfx('tick')));
   P.querySelectorAll('[data-t]').forEach(el=>el.onchange=()=>{const s=find(el.dataset.t),t=el.value;
    s.ord=t==='hold'||t==='mus'?{t}:t==='move'?{t,to:legalMoves(s)[0]}:t==='trib'?{t,for:S.players.findIndex((q,i)=>i!==me)}:{t,to:ADJ[s.r][0],for:me};render()});
