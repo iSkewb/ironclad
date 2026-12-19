@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ironclad</title>
+<meta name="description" content="A pass-and-play strategy board game for 3 to 6 players. Each round players negotiate, secretly give orders to stacks of face-down strength chips, then reveal all orders at once and resolve fights over strongholds on a ring-shaped map. Similar to Diplomacy with poker-style bluffing.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@600;700&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6ddc9,#141917);--ink:light-dark(#2a1f16,#ece3cf);--card:light-dark(#f4ecda,#1f2522);--line:light-dark(#b6a380,#3d3a30);--pine:#1e2b25;--birch:#efe6d2;--blood:#9a2f27;--gold:#c9a24a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Grenze Gotisch',serif;font-weight:600;line-height:1.05;margin:0;letter-spacing:.5px}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px}
+button{cursor:pointer;font-family:Grenze,serif;font-weight:700;background:linear-gradient(#6a5139,#43331f);color:var(--birch);border:2px solid #2a1f16;box-shadow:inset 0 1px 0 #8a6d4f}
+button.go{background:linear-gradient(#ad3a30,#7a231d);box-shadow:inset 0 1px 0 #c8574b}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ================================================================
+   PASTE YOUR FIREBASE CONFIG HERE (Firebase console > Project settings > Your apps).
+   Leave it as null to play in local test mode (several tabs in one browser).
+   ================================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCQOHnPrq-sR4OR25NlkSVeCbF1y4wqkxw",
+  authDomain: "undercroft-d62fa.firebaseapp.com",
+  databaseURL: "https://undercroft-d62fa-default-rtdb.firebaseio.com",
+  projectId: "undercroft-d62fa",
+  storageBucket: "undercroft-d62fa.firebasestorage.app",
+  messagingSenderId: "234039882547",
+  appId: "1:234039882547:web:94d71fe857d48088320446"
+}; // shares Undercroft's Firebase project; Ironclad keeps its data under /ironclad
+</script>
+</head><body>
+<style>
+header{background:var(--pine);color:var(--birch);padding:16px;border-bottom:6px solid #3b2f24;background-image:repeating-linear-gradient(90deg,#0000 0 22px,#ffffff08 22px 24px)}
+header h1{font-size:46px;color:var(--birch)}header p{margin:4px 0 0;color:var(--gold);font-family:Grenze,serif;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+#map{width:100%;height:auto;background:#16242b;border-radius:14px;display:block;border:7px solid #3b2f24;box-shadow:0 0 0 2px #1a130d,inset 0 0 40px #000a}
+#panel{display:grid;gap:12px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:inset 0 0 0 3px light-dark(#e8dcc2,#262d29),0 2px 0 light-dark(#cbb894,#0b0e0d)}
+.card h2{font-size:30px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:5px;font-family:Grenze,serif;font-weight:700;background:light-dark(#efe3c6,#2b2a22);border:3px solid currentColor}
+.chip.hid{border-style:dashed}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}th{font-family:Grenze,serif}
+.log p{margin:6px 0}.muted{opacity:.75;font-size:15px}
+.big{font-size:40px}
+#mw{position:relative}#ov{position:absolute;inset:0;pointer-events:none}#ov[hidden]{display:none}
+.ring{position:absolute;width:16%;aspect-ratio:1;border:5px solid var(--gold);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 30px var(--gold);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:translate(-50%,-50%) scale(.85)}to{transform:translate(-50%,-50%) scale(1.05)}}
+.fight{pointer-events:auto;position:absolute;left:4%;right:4%;bottom:4%;background:#1e2b25f2;color:var(--birch);border:3px solid #3b2f24;border-radius:10px;padding:12px;box-shadow:0 8px 30px #000a}
+.fight .muted{color:var(--birch)}.side{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:4px 0}
+.cnt{font-family:Grenze,serif;font-size:26px;text-align:right}.verdict{font-family:Grenze,serif;font-size:22px;margin:6px 0 0}
+.tok{display:inline-block;min-width:28px;text-align:center;padding:2px 6px;border-radius:4px;background:#efe3c6;color:#2a1f16;font-weight:700;animation:flip .5s ease-out both}
+@keyframes flip{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+#map line[marker-end]{animation:fadein .7s ease-out both}@keyframes fadein{from{opacity:0}}
+body.table main{grid-template-columns:minmax(0,1fr)}body.table #mw{max-width:min(100%,88vh);margin:0 auto;width:100%}
+details{padding:4px 0}summary{cursor:pointer;font-family:Grenze,serif;font-weight:700}
+</style>
+<header><h1>Ironclad</h1><p id="sub">Secret orders, bluffing armies, deals nobody has to keep</p></header>
+<main><div id="mw"><svg id="map" viewBox="-440 -440 880 880" role="img" aria-label="Game map"></svg><div id="ov" hidden></div></div><section id="panel"></section></main>
+<script>
+{
+const COLORS=['#a8322a','#2f5f8e','#3f7048','#c08a28','#74508a','#3c8a8a'];
+const DEF=['Ragnhild','Bjorn','Sigrid','Leif','Astrid','Ulf'];
+const MID=['Old Mill','Saltmarsh','Riverbend','Highfort','Ember Ford','Greywatch'];
+const OUT=['Iron Pass','Wolfden','Copper Hills','Stormcape','Black Fen','Thornwood'];
+const INN=['Lantern Gate','Silver Lake','Twin Bridges','Bell Tower','Raven Hollow','Old Quarry'];
+let R=[],ADJ=[],NM=0;
+const pt=(rad,deg)=>[Math.round(rad*Math.cos(deg*Math.PI/180)),Math.round(rad*Math.sin(deg*Math.PI/180))];
+let NB=null;
+function buildMap(N,basic){basic=!!basic;if(NM===N&&NB===basic)return;NM=N;NB=basic;R=[];ADJ=[];const st=360/N,h=st/2,m=i=>(i+N)%N;
+ for(let i=0;i<N;i++){const[x,y]=pt(370,i*st-90);R.push({n:'Hall',x,y,s:0})}
+ for(let i=0;i<N;i++){const[x,y]=pt(240,i*st-90);R.push({n:MID[i],x,y,s:0})}
+ for(let i=0;i<N;i++){const[x,y]=pt(330,i*st-90+h);R.push({n:OUT[i],x,y,s:1})}
+ for(let i=0;i<N;i++){const[x,y]=pt(140,i*st-90+h);R.push({n:INN[i],x,y,s:0})}
+ if(!basic)['The Forge','Watchtower','Runestone'].forEach((n,k)=>{const r=R[3*N+k];r.n=n;r.lm=['forge','tower','stone'][k];r.s=k===1?1:0});
+ R.push({n:'The Crown',x:0,y:0,s:1});R.forEach(()=>ADJ.push([]));
+ const e=(a,b)=>{if(a!==b&&!ADJ[a].includes(b)){ADJ[a].push(b);ADJ[b].push(a)}};
+ for(let i=0;i<N;i++){const c=i,mi=N+i,o=2*N+i,n=3*N+i;
+  e(c,mi);e(c,o);e(c,2*N+m(i-1));e(mi,o);e(mi,2*N+m(i-1));e(mi,n);e(mi,3*N+m(i-1));e(o,n);e(n,3*N+m(i+1));e(n,4*N)}}
+const BAG={0:12,1:14,2:12,3:8,4:5};
+const ROUNDS=8;
+
+let basicPick=true,S=null,me=-1,revs={},sentRev='',UN=[],lastRaw='',skip=null,played='',watching=false,ROOM=null,db=null,roomRef=null,subs={},lastV=null,merged=0,err='',lobby={seats:[],host:null,phase:null};
+const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k)||'';sessionStorage.setItem(k,v)}catch{return ''}};
+const TAB=ss('ic-tab')||(()=>{const t=Math.random().toString(36).slice(2,10);ss('ic-tab',t);return t})();
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sum=s=>s.chips.reduce((a,c)=>a+c.v,0);
+const capOf=r=>S.players.findIndex(p=>p.cap===r);
+const draw=()=>S.bag.length?{v:S.bag.pop(),u:false}:null;
+const drawN=n=>{const a=[];for(let j=0;j<n;j++){const c=draw();if(c)a.push(c)}return a};
+const pname=i=>`<span style="color:${S.players[i].color};font-weight:700">${esc(S.players[i].name)}</span>`;
+const rn=r=>{const c=capOf(r);return esc(c>=0?S.players[c].name+"'s Hall":R[r].n)};
+const lmOf=(k,p)=>R.some((r,i)=>r.lm===k&&S.own[i]===p);
+const siegeBy=i=>{if(S.basic)return -1;const ns=ADJ[S.players[i].cap].map(r=>S.own[r]);return ns.length&&ns[0]!==null&&ns[0]!==i&&ns.every(o=>o===ns[0])?ns[0]:-1};
+const OBJ_V=5;
+const objText=p=>{const o=p.obj;if(!o)return '';return o.k==='hold'?`hold ${rn(o.r)} at the end`:o.k==='crown'?'hold The Crown at the end':o.k==='wins'?`win ${o.n} attacks (${p.wins||0} so far)`:'be besieging a Hall at the end'};
+const objDone=(p,i)=>{const o=p.obj;if(!o)return false;return o.k==='hold'?S.own[o.r]===i:o.k==='crown'?S.own[4*NM]===i:o.k==='wins'?(p.wins||0)>=o.n:S.players.some((q,j)=>j!==i&&siegeBy(j)===i)};
+const held=p=>R.reduce((a,r,i)=>a+(r.s&&S.own[i]===p?1:0),0);
+
+function newGame(list,basic){
+ const names=list.map(x=>x.name),N=names.length;buildMap(N,basic);const seats=names.map((n,i)=>i);const strong=shuffle(R.map((r,i)=>i).filter(i=>R[i].s&&i!==4*N));
+ S={gid:Math.random().toString(36).slice(2,8),phase:'talk',round:1,cur:0,nid:1,log:[],bag:[],disc:[],stacks:[],own:R.map(()=>null),
+  players:names.map((n,i)=>({name:n,color:COLORS[seats[i]],cap:seats[i],obj:null,score:0,wins:0,tab:list[i].tab}))};
+ if(!basic){const kinds=shuffle(['crown','wins','siege',...Array(N).fill('hold')]).slice(0,N);let hi=0;
+ S.players.forEach((p,i)=>{const k=kinds[i];p.obj=k==='hold'?{k,r:strong[hi++]}:k==='wins'?{k,n:3}:{k}})}
+ S.basic=!!basic;
+ for(const v in BAG)for(let k=0;k<Math.round(BAG[v]*N/3);k++)S.bag.push(+v);shuffle(S.bag);
+ S.players.forEach((p,i)=>{S.own[p.cap]=i;S.stacks.push({id:S.nid++,o:i,r:p.cap,chips:shuffle([0,1,2,3].map(v=>({v,u:false})).concat(draw())),ord:{t:'hold'}})});
+ S.log=['Each player starts with 5 chips in their Hall: 0, 1, 2, 3 and one random chip.'];commit()}
+
+function startRound(){
+ S.round++;S.log=[];if(S.disc.length){S.bag=shuffle(S.bag.concat(S.disc));S.disc=[]}
+ const top=Math.max(...S.players.map(p=>p.score)),lead=S.players.filter(p=>p.score===top).length===1&&top>0?S.players.findIndex(p=>p.score===top):-1;
+ S.players.forEach((p,i)=>{const sg=siegeBy(i)>=0,fg=lmOf('forge',i);const k=Math.max(sg?0:1,(sg?0:1)+held(i)+(fg?1:0)-(i===lead?1:0));p.pend=drawN(k);
+  const why=[i===lead?'points leader: one fewer':'',fg?'The Forge: +1':'',sg?'Hall besieged: no Hall chip':''].filter(Boolean).join(', ');
+  S.log.push(`${pname(i)} drew ${p.pend.length} reinforcement chip${p.pend.length===1?'':'s'}${p.pend.length<k?' (the bag ran short)':''}${why?' ('+why+')':''}.`)});
+ S.log.push(`${S.bag.length} chips left in the bag.`);
+ S.phase='talk';commit()}
+
+function place(i,r){const p=S.players[i];if(!p.pend?.length)return;let s=S.stacks.find(s=>s.o===i&&s.r===r);
+ if(!s){s={id:S.nid++,o:i,r,chips:[],ord:{t:'hold'}};S.stacks.push(s)}s.chips.push(...p.pend);p.pend=[]}
+const posts=i=>siegeBy(i)>=0?R.map((r,j)=>j).filter(j=>S.own[j]===i&&j!==S.players[i].cap):[S.players[i].cap,...R.map((r,j)=>j).filter(j=>R[j].s&&S.own[j]===i)];
+function autoPlace(i){const p=S.players[i];if(!p.pend?.length)return;const q=posts(i);if(q.length)place(i,q[0]);else{p.pend.forEach(c=>S.disc.push(c.v));p.pend=[]}}
+const str=s=>s.ord.t==='mus'&&s.r!==S.players[s.o].cap?Math.floor(sum(s)/2):sum(s);
+function legalMoves(s){return ADJ[s.r].filter(r=>{const c=capOf(r);return c<0||c===s.o})}
+
+function resolve(){
+ const log=[],done=new Set(),mu=new Set();
+ for(const s of [...S.stacks].sort((a,b)=>a.id-b.id))if(s.ord.t==='mus'){if(mu.has(s.o)||s.r===S.players[s.o].cap)s.ord={t:'hold'};else mu.add(s.o)}
+ for(const a of S.stacks)for(const b of S.stacks){if(a.o===b.o||done.has(a.id)||a.ord.t!=='move'||b.ord.t!=='move'||a.ord.to!==b.r||b.ord.to!==a.r)continue;
+  done.add(a.id);done.add(b.id);const x=sum(a),y=sum(b),lose=x>y?[b]:y>x?[a]:[a,b];
+  [a,b].forEach(s=>s.chips.forEach(c=>c.u=true));
+  lose.forEach(s=>{let bi=0;s.chips.forEach((c,i)=>{if(c.v>s.chips[bi].v)bi=i});S.disc.push(s.chips.splice(bi,1)[0].v);s.ord={t:'hold'}});
+  log.push(`<b>Head-on clash between ${rn(a.r)} and ${rn(b.r)}:</b> ${pname(a.o)} ${x} vs ${pname(b.o)} ${y} → ${lose.length===2?'both are thrown back':pname(lose[0].o)+' is thrown back'}.`)}
+ const st=S.stacks.filter(s=>s.chips.length),movers=st.filter(s=>s.ord.t==='move');
+ const cut=new Set(st.filter(s=>s.ord.t==='sup'&&movers.some(m=>m.ord.to===s.r&&m.o!==s.o&&sum(m)>0)).map(s=>s.id));
+ const targets=[...new Set(movers.map(m=>m.ord.to))],res=new Map();S.fights=[];
+ for(const T of targets){
+  const F=new Map(),get=o=>{if(!F.has(o))F.set(o,{tot:0,st:[],sup:[]});return F.get(o)};
+  const defs=st.filter(s=>s.r===T&&s.ord.t!=='move'),D=defs.length?defs[0].o:null;
+  defs.forEach(s=>{const f=get(s.o);f.tot+=str(s);f.base=(f.base||0)+str(s);f.st.push(s)});
+  movers.filter(m=>m.ord.to===T).forEach(m=>{const f=get(m.o);f.tot+=sum(m);f.base=(f.base||0)+sum(m);f.st.push(m)});
+  st.filter(s=>s.ord.t==='sup'&&s.ord.to===T&&F.has(s.ord.for)).forEach(s=>{
+   if(cut.has(s.id))return;const f=F.get(s.ord.for);f.tot+=sum(s);f.sup.push(s)});
+  const max=Math.max(...[...F.values()].map(f=>f.tot)),top=[...F.keys()].filter(o=>F.get(o).tot===max);
+  const W=top.length===1?top[0]:(D!==null&&top.includes(D)?D:null);
+  res.set(T,{F,W,D});
+  if(F.size>1){
+   S.fights.push({r:T,W,D,sides:[...F.entries()].map(([o,f])=>({o,chips:f.st.flatMap(s=>s.chips.map(c=>c.v)),base:f.base||0,sup:f.sup.map(s=>({o:s.o,v:sum(s)})),tot:f.tot}))});
+   for(const f of F.values())[...f.st,...f.sup].forEach(s=>s.chips.forEach(c=>c.u=true));
+   const parts=[...F.entries()].map(([o,f])=>{const base=f.base||0;
+    const sp=f.sup.map(s=>`+${sum(s)} from ${s.o===o?'own support':pname(s.o)}`).join(' ');
+    return `${pname(o)} ${base}${sp?' '+sp:''} = <b>${f.tot}</b>`}).join(' vs ');
+   const out=W===null?'everyone bounces':W===D?`${pname(W)} holds`:`${pname(W)} takes it`;
+   log.push(`<b>${rn(T)}:</b> ${parts} → ${out}.`)}
+ }
+ for(const s of st)if(s.ord.t==='sup'&&cut.has(s.id))log.push(`${pname(s.o)}'s support from ${rn(s.r)} was cut by an attack.`);
+ for(const[T,{F,W,D}]of res){if(F.size<2||(W===null&&D===null))continue;if(W!==null&&W!==D)S.players[W].wins=(S.players[W].wins||0)+1;
+  const top=Math.max(...[...F.values()].map(f=>f.tot));
+  for(const[o,f]of F){if(o===W)continue;const n=1+Math.floor((top-f.tot)/3);if(n>1)log.push(`${pname(o)} loses by ${top-f.tot} at ${rn(T)} and gives up ${n} chips.`);
+   for(let k=0;k<n;k++){let best=null;for(const s of f.st)s.chips.forEach((c,i)=>{if(!best||c.v>best.c.v)best={s,i,c}});
+    if(best){best.s.chips.splice(best.i,1);S.disc.push(best.c.v)}}}}
+ const from=new Map(movers.map(m=>[m.id,m.r])),start=new Map(st.map(s=>[s.id,s.r]));
+ for(const m of movers)if(res.get(m.ord.to).W===m.o)m.r=m.ord.to;
+ const retreat=s=>{const ok=ADJ[s.r].find(r=>S.own[r]===s.o&&!st.some(x=>x.r===r&&x.o!==s.o&&x.chips.length));
+  if(ok===undefined){log.push(`${pname(s.o)}'s army at ${rn(s.r)} has nowhere to retreat and is destroyed.`);s.chips.forEach(c=>S.disc.push(c.v));s.chips=[];return}
+  log.push(`${pname(s.o)} retreats from ${rn(s.r)} to ${rn(ok)}.`);s.r=ok};
+ for(const[T,{F,W,D}]of res)if(W!==null&&D!==null&&W!==D)F.get(D).st.filter(s=>!from.has(s.id)&&s.r===T).forEach(retreat);
+ for(const m of movers)if(m.r===from.get(m.id)&&st.some(x=>x.r===m.r&&x.o!==m.o&&x.chips.length))retreat(m);
+ S.stacks=st.filter(s=>s.chips.length);
+ for(const s of S.stacks)if(s.ord.t==='mus'&&s.r===start.get(s.id)&&s.r!==S.players[s.o].cap){const g=drawN(2);s.chips.push(...g);log.push(g.length?`${pname(s.o)} mustered ${g.length} chip${g.length>1?'s':''} at ${rn(s.r)}.`:`${pname(s.o)} tried to muster, but the bag is empty.`)}
+ for(const s of st)if(s.ord.t==='mus'&&s.chips.length&&s.r!==start.get(s.id))log.push(`${pname(s.o)}'s muster at ${rn(start.get(s.id))} failed: driven out.`);
+ R.forEach((r,i)=>{if(capOf(i)>=0)return;const os=new Set(S.stacks.filter(s=>s.r===i).map(s=>s.o));if(os.size===1)S.own[i]=[...os][0]});
+ const mult=S.round===ROUNDS?2:1;
+ S.players.forEach((p,i)=>{const sg=0,rs=lmOf('stone',i)?1:0,h=(held(i)+rs)*mult;p.score+=h;
+  const ex=[rs?'Runestone +1':''].filter(Boolean).join(', ');
+  log.push(`${pname(i)} scores ${h} (${held(i)} Stronghold${held(i)===1?'':'s'}${ex?', '+ex:''}${mult>1?', doubled':''}).`)});
+ S.players.forEach((p,i)=>{const b=siegeBy(i);if(b>=0)log.push(`${pname(i)}'s Hall is besieged by ${pname(b)}.`)});
+ if(!log.some(l=>l.includes('vs')))log.unshift('No fights this round.');
+ if(S.round===ROUNDS){S.players.forEach((p,i)=>{if(objDone(p,i)){p.score+=OBJ_V;log.push(`${pname(i)} completed their objective (${objText(p)}): +${OBJ_V}.`)}});S.phase='end'}
+ else S.phase='results';
+ S.log=log;S.history=(S.history||[]).concat({round:S.round,log});S.stacks.forEach(s=>s.ord={t:'hold'});commit()}
+
+function mapSVG(view){
+ const P=S.players;
+ let h='<defs>'+P.map((p,i)=>`<marker id="a${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${p.color}" stroke="#1a130d" stroke-width="1.2"/></marker>`).join('')+
+ `<filter id="coast" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".012 .32" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0" result="a"/><feComposite in="a" in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter>
+ <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+ <radialGradient id="sea"><stop offset="0" stop-color="#2a3d44"/><stop offset="1" stop-color="#101b20"/></radialGradient>
+ <radialGradient id="land"><stop offset="0" stop-color="#6b6a4c"/><stop offset=".7" stop-color="#4d5640"/><stop offset="1" stop-color="#3a4334"/></radialGradient>
+ <radialGradient id="vig"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>`;
+ h+=`<rect x="-440" y="-440" width="880" height="880" fill="url(#sea)"/>`;
+ for(let k=0;k<14;k++){const y=-410+k*62;h+=`<path d="M-430 ${y} q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#3d5862" stroke-width="1.5" opacity=".35"/>`}
+ h+=`<g filter="url(#coast)"><circle r="405" fill="#e9e4d6" opacity=".18"/><circle r="392" fill="url(#land)"/></g>`;
+ const deco=[],N=NM,st=360/N;for(let i=0;i<N;i++){deco.push(['m',...pt(290,i*st-90+st/4)]);deco.push(['t',...pt(408,i*st-90+st/4)]);deco.push(['t',...pt(400,i*st-90-st/4)])}
+ deco.forEach(([k,x,y])=>{h+=k==='m'?`<g transform="translate(${x} ${y})"><path d="M-26 14 L-6 -18 L6 -2 L14 -12 L30 14Z" fill="#5d6157" stroke="#2c2e29" stroke-width="2"/><path d="M-10 -12 L-6 -18 L-1 -10 Z M11 -8 L14 -12 L18 -6Z" fill="#eef0ec"/></g>`
+  :`<g transform="translate(${x} ${y})" fill="#2c4633" stroke="#1a2a1f" stroke-width="1.5"><path d="M0 -20 L10 -4 L5 -4 L13 9 L-13 9 L-5 -4 L-10 -4Z"/><path d="M14 -10 L21 2 L17 2 L23 12 L7 12 L11 2 L8 2Z"/><rect x="-1.5" y="9" width="3" height="5" fill="#4a3826"/></g>`});
+ h+='<g filter="url(#rough)">';ADJ.forEach((a,i)=>a.forEach(j=>{if(j>i)h+=`<line x1="${R[i].x}" y1="${R[i].y}" x2="${R[j].x}" y2="${R[j].y}" stroke="#2b2116" stroke-width="7" stroke-linecap="round" opacity=".55"/><line x1="${R[i].x}" y1="${R[i].y}" x2="${R[j].x}" y2="${R[j].y}" stroke="#b39769" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>`}));h+='</g>';
+ let shapes='',over='';
+ R.forEach((r,i)=>{const o=S.own[i],c=capOf(i),fill=o===null?'#8a7457':P[o].color;
+  if(c>=0)shapes+=`<g transform="translate(${r.x} ${r.y})"><path d="M-50 -2 L0 -44 L50 -2 L50 40 L-50 40Z" fill="${fill}" stroke="#1f1710" stroke-width="5" stroke-linejoin="round"/><path d="M-50 -2 L0 -44 L50 -2" fill="none" stroke="#3b2c1c" stroke-width="9" stroke-linecap="round"/><path d="M-8 -40 L-16 -56 M8 -40 L16 -56" stroke="#3b2c1c" stroke-width="6" stroke-linecap="round"/></g>`;
+  else{shapes+=`<g transform="translate(${r.x} ${r.y})"><circle r="40" fill="${fill}"/><path d="M-14 -38 V38 M14 -38 V38" stroke="#0005" stroke-width="2"/><circle r="40" fill="none" stroke="${r.lm?'#8fb6cc':r.s?'#c9a24a':'#4a4038'}" stroke-width="7"/>${[0,60,120,180,240,300].map(a=>{const[x,y]=pt(40,a);return`<circle cx="${x}" cy="${y}" r="2.6" fill="#d8d2c4"/>`}).join('')}</g>`;
+   if(r.s&&!r.lm)over+=`<path transform="translate(${r.x} ${r.y-50})" d="M-20 6 V-6 L-16 -12 L-12 -6 V6 M-6 6 V-8 L-2 -14 L2 -8 V6 M8 6 V-6 L12 -12 L16 -6 V6 M-22 6 H18" fill="#c9a24a" stroke="#3b2c1c" stroke-width="2"/>`}
+  if(r.lm)over+=`<text x="${r.x}" y="${r.y-48}" text-anchor="middle" font-size="22" fill="#8fb6cc" stroke="#1a130d" stroke-width="3" paint-order="stroke">${{forge:'⚒',tower:'◬',stone:'✦'}[r.lm]}</text>`;
+  if(c>=0&&siegeBy(c)>=0)over+=`<text x="${r.x}" y="${r.y+84}" text-anchor="middle" fill="#ff8a78" stroke="#1a130d" stroke-width="4" paint-order="stroke" font-family="Grenze,serif" font-weight="700" font-size="16">besieged by ${esc(P[siegeBy(c)].name)}</text>`;
+  const label=c>=0?P[c].name+"'s Hall":r.n;
+  over+=`<text x="${r.x}" y="${r.y+64}" text-anchor="middle" fill="#f1e8d4" stroke="#1a130d" stroke-width="4" paint-order="stroke" font-family="Grenze,serif" font-weight="700" font-size="18">${esc(label)}</text>`;
+  S.stacks.filter(s=>s.r===i).forEach((s,k,arr)=>{const y=r.y+(c>=0?8:0)-(arr.length-1)*13+k*26;
+   const tw=me>=0&&R.some((q,j)=>q.lm==='tower'&&S.own[j]===me&&(j===i||ADJ[j].includes(i)));const t=s.chips.map(c=>c.u||(tw&&s.o!==me)?c.v:(s.o===me?`(${c.v})`:'?')).join(' · ');const w=Math.max(34,t.length*8+18);
+   over+=`<rect x="${r.x-w/2}" y="${y-12}" width="${w}" height="24" rx="4" fill="#efe3c6" stroke="${P[s.o].color}" stroke-width="4"/><rect x="${r.x-w/2-2}" y="${y-14}" width="${w+4}" height="28" rx="5" fill="none" stroke="#1a130d" stroke-width="1.5"/><text x="${r.x}" y="${y+6}" text-anchor="middle" fill="#2a1f16" font-family="Grenze,serif" font-size="17" font-weight="700">${t}</text>`})});
+ h+=`<g filter="url(#grain)">${shapes}</g>${over}`;
+ const arrows=view==='reveal'?S.stacks:view==='private'?S.stacks.filter(s=>s.o===me):[];
+ arrows.forEach(s=>{if(s.ord.t==='hold'||s.ord.to==null)return;const a=R[s.r],b=R[s.ord.to],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),k=48/L;
+  const d=`x1="${a.x+dx*k}" y1="${a.y+dy*k}" x2="${b.x-dx*k}" y2="${b.y-dy*k}"`,dash=s.ord.t==='sup'?'stroke-dasharray="12 9"':'';
+  h+=`<line ${d} stroke="#1a130d" stroke-width="11" ${dash} stroke-linecap="round"/><line ${d} stroke="${P[s.o].color}" stroke-width="7" ${dash} stroke-linecap="round" marker-end="url(#a${s.o})"/>`});
+ return h+`<rect x="-440" y="-440" width="880" height="880" fill="url(#vig)" pointer-events="none"/>`}
+
+function scores(){return `<table><tr><th>Player</th><th>Strongholds</th><th>Points</th></tr>${S.players.map((p,i)=>`<tr><td>${pname(i)}</td><td>${held(i)}</td><td>${p.score}</td></tr>`).join('')}</table>`}
+
+function ordText(s){const o=s.ord;return o.t==='mus'?`musters at ${rn(s.r)} (half strength)`:o.t==='hold'?`holds ${rn(s.r)}`:o.t==='move'?`moves ${rn(s.r)} → ${rn(o.to)}`:`supports ${pname(o.for)} at ${rn(o.to)} (from ${rn(s.r)})`}
+
+const host=()=>lobby.host===TAB;
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function autoReveal(){
+ if(!S||S.phase!=='orders'||me<0||!S.players.every(p=>(subs[p.tab]?.round===S.round&&subs[p.tab]?.gid===S.gid)||skipped(p.tab)))return;
+ let seal;try{seal=JSON.parse(ss('ic-seal')||'null')}catch{}
+ const key=S.gid+S.round;if(!seal||seal.gid!==S.gid||seal.round!==S.round||sentRev===key)return;
+ sentRev=key;db.doc(`rooms/${ROOM}/reveals/${TAB}`).set({gid:S.gid,round:S.round,stacks:seal.plain,salt:seal.salt}).catch(e=>{sentRev='';err='Could not reveal: '+e.message;render()})}
+const wait=t=>`<p class="muted">${t}</p>`;
+const skipped=t=>skip&&skip.gid===S?.gid&&skip.round===S?.round&&skip.tabs.includes(t);
+const fresh=t=>{const x=lobby.seats.find(z=>z.tab===t);return x&&Date.now()-(x.seen||x.t)<60000};
+function claimHost(){if(!roomRef)return;
+ if(lobby.phase==='game'&&lastRaw)roomRef.set({phase:'game',host:TAB,s:lastRaw,v:Date.now()});
+ else roomRef.set({phase:'lobby',host:TAB,v:Date.now()})}
+function leave(){UN.forEach(f=>{try{f()}catch{}});UN=[];
+ if(ROOM&&!watching&&lobby.phase!=='game')db.doc(`rooms/${ROOM}/seats/${TAB}`).delete?.().catch(()=>{});
+ ROOM=null;S=null;me=-1;watching=false;lobby={seats:[],host:null,phase:null};ss('ic-room','-');err='';render()}
+function commit(){lastV=null;lastRaw=JSON.stringify(S);roomRef.set({phase:'game',host:lobby.host,s:lastRaw,v:Date.now()}).catch(e=>{err='Could not save: '+e.message;render()})}
+async function maybeMerge(){
+ if(!host()||!S||S.phase!=='orders'||merged===S.gid+S.round)return;
+ const ok=t=>revs[t]?.round===S.round&&revs[t]?.gid===S.gid,sk=t=>skipped(t)&&!ok(t);
+ if(!S.players.every(p=>ok(p.tab)||sk(p.tab)))return;
+ merged=S.gid+S.round;const old=S.stacks,ns=[],bad=[];
+ for(const[i,p]of S.players.entries()){const r=revs[p.tab];
+  if(!ok(p.tab)){bad.push(-1-i);old.filter(x=>x.o===i).forEach(st=>ns.push({...st,id:S.nid++,ord:{t:'hold'}}));p.pend=[];continue}
+  if(await sha(r.stacks+r.salt)===subs[p.tab]?.hash)JSON.parse(r.stacks).forEach(st=>ns.push({...st,id:S.nid++,o:i}));
+  else{bad.push(i);old.filter(x=>x.o===i).forEach(st=>ns.push({...st,id:S.nid++,ord:{t:'hold'}}))}
+  p.pend=[]}
+ S.stacks=ns;S.sealLog=bad.map(i=>i<0?`${S.players[-1-i].name} was skipped, so their armies hold.`:`${S.players[i].name}'s orders didn't match their seal, so their armies hold.`);
+ S.phase='reveal';commit()}
+async function connect(code,watch){
+ ROOM=code;watching=!!watch;ss('ic-room',code);ss('ic-watch',watch?'1':'');roomRef=db.doc('rooms/'+code);
+ UN.push(roomRef.onSnapshot(snap=>{if(!snap.exists){err='Room '+code+' not found.';leave();return}
+  const d=snap.data();lobby.host=d.host;lobby.phase=d.phase;
+  if(d.phase==='lobby'){S=null;me=-1;lastRaw=''}
+  else if(d.s&&d.v!==lastV){lastV=d.v;lastRaw=d.s;S=JSON.parse(d.s);buildMap(S.players.length,S.basic);me=S.players.findIndex(p=>p.tab===TAB);autoReveal();maybeMerge();doRejoins()}
+  render()},e=>{err=e.message;render()}));
+ UN.push(db.collection('rooms/'+code+'/seats').onSnapshot(q=>{lobby.seats=q.docs.map(x=>({tab:x.id,...x.data()})).sort((a,b)=>a.t-b.t);if(!(S&&S.phase==='orders'))render()}));
+ UN.push(db.collection('rooms/'+code+'/orders').onSnapshot(q=>{subs={};q.docs.forEach(x=>subs[x.id]=x.data());autoReveal();maybeMerge();render()}));
+ UN.push(db.collection('rooms/'+code+'/reveals').onSnapshot(q=>{revs={};q.docs.forEach(x=>revs[x.id]=x.data());maybeMerge()}));
+ UN.push(db.doc('rooms/'+code+'/meta/skip').onSnapshot(x=>{skip=x.exists?x.data():null;autoReveal();maybeMerge();render()}));
+ UN.push(db.collection('rooms/'+code+'/rejoin').onSnapshot(q=>{rejoins=q.docs.map(x=>({tab:x.id,...x.data()}));doRejoins()}))}
+let rejoins=[];
+function doRejoins(){if(!host()||!lastRaw)return;const g=JSON.parse(lastRaw);let ch=false;
+ for(const r of rejoins){const p=g.players.find(p=>p.name.toLowerCase()===String(r.name).toLowerCase());
+  if(r.gid===g.gid&&p&&p.tab!==r.tab){p.tab=r.tab;ch=true}}
+ if(ch){lastRaw=JSON.stringify(g);S.players.forEach((p,i)=>p.tab=g.players[i].tab);roomRef.set({phase:'game',host:lobby.host,s:lastRaw,v:Date.now()})}}
+setInterval(()=>{if(!ROOM||!db)return;
+ if(!watching){let me2;try{me2=JSON.parse(ss('ic-seat')||'null')}catch{}
+  if(me2&&me2.code===ROOM)db.doc(`rooms/${ROOM}/seats/${TAB}`).set({name:me2.name,t:me2.t,seen:Date.now()}).catch(()=>{})}
+ if(host()||!lobby.host||watching)return;
+ if(fresh(lobby.host))return;
+ const order=lobby.phase==='game'&&S?S.players.map(p=>p.tab):lobby.seats.map(x=>x.tab);
+ const next=order.find(t=>t!==lobby.host&&fresh(t));if(next===TAB)claimHost()},15000);
+async function enter(create){
+ const name=$('nm').value.trim().slice(0,16);if(!name){err='Enter your name first.';return render()}
+ ss('ic-name',name);err='';let code=create?'':$('code').value.trim().toUpperCase();
+ try{
+  if(create){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';do{code=[0,0,0,0].map(()=>A[Math.floor(Math.random()*A.length)]).join('')}while((await db.doc('rooms/'+code).get()).exists);
+   await db.doc('rooms/'+code).set({phase:'lobby',host:TAB,v:Date.now()})}
+  else{const r=await db.doc('rooms/'+code).get();if(!r.exists){err='No room with code '+code+'.';return render()}
+   const d=r.data();if(d.phase==='game'&&d.s){const g=JSON.parse(d.s),p=g.players.find(p=>p.name.toLowerCase()===name.toLowerCase());
+    if(!p){err='That game has already started. Use your exact name from the game to rejoin, or tap Watch.';return render()}
+    if(p.tab!==TAB)await db.doc(`rooms/${code}/rejoin/${TAB}`).set({name:p.name,gid:g.gid})}}
+  const t=Date.now();ss('ic-seat',JSON.stringify({code,name,t}));
+  await db.doc(`rooms/${code}/seats/${TAB}`).set({name,t,seen:t});connect(code)}
+ catch(e){err='Could not reach the room: '+e.message;render()}}
+
+function playFights(){const F=S.fights||[],ov=$('ov');if(!F.length){ov.hidden=true;return}
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let k=0,timer=null;
+ const show=()=>{if(k>=F.length){ov.hidden=true;return}const f=F[k],r=R[f.r],x=(r.x+440)/880*100,y=(r.y+440)/880*100;
+  ov.hidden=false;ov.innerHTML=`<div class="ring" style="left:${x}%;top:${y}%"></div><div class="fight"><div class="row" style="justify-content:space-between"><b>Fight ${k+1} of ${F.length} · ${rn(f.r)}</b><button id="skp">Skip</button></div>
+  ${f.sides.map((sd,i)=>`<div class="side"><span>${pname(sd.o)}</span><span class="row" style="gap:4px">${sd.chips.map(v=>`<span class="tok" style="animation-delay:${calm?0:.15*i+.08*v}s">${v}</span>`).join('')}${sd.sup.map(u=>`<span class="muted">+${u.v} ${esc(S.players[u.o].name)}</span>`).join('')}</span><b class="cnt" data-n="${sd.tot}">${calm?sd.tot:0}</b></div>`).join('')}
+  <p class="verdict">${f.W===null?'Everyone bounces':f.W===f.D?pname(f.W)+' holds':pname(f.W)+' takes it'}</p></div>`;
+  $('skp').onclick=()=>{clearTimeout(timer);ov.hidden=true;k=F.length};
+  if(!calm)ov.querySelectorAll('.cnt').forEach(el=>{const n=+el.dataset.n,t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=Math.round(n*p);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+  timer=setTimeout(()=>{k++;show()},calm?2500:3200)};
+ show()}
+const hist=()=>{const h=(S.history||[]).slice(0,-1).reverse();return h.length?`<div class="card"><h2>Earlier rounds</h2>${h.map(x=>`<details><summary>Round ${x.round}</summary><div class="log">${x.log.map(l=>`<p>${l}</p>`).join('')}</div></details>`).join('')}</div>`:''};
+function render(){
+ const P=$('panel'),E=err?`<div class="card" style="border-color:var(--blood)">${esc(err)}</div>`:'';
+ if(!db){$('map').innerHTML='';P.innerHTML=E+`<div class="card"><h2>Connecting…</h2>${wait('Connecting to the game server…')}</div>`;return}
+ if(!ROOM){$('map').innerHTML='';$('sub').textContent='Online · 3–6 players · 8 rounds';
+  P.innerHTML=E+`<div class="card"><h2>Join the war</h2><p>One person creates a room and shares the 4-letter code. Everyone else joins from their own window or device.</p>
+  <div style="display:grid;gap:8px"><input id="nm" placeholder="Your name" value="${esc(ss('ic-name'))}" aria-label="Your name"><button class="go" id="mk">Create room</button>
+  <div class="row"><input id="code" placeholder="Code" maxlength="4" style="width:110px;text-transform:uppercase" aria-label="Room code"><button id="jn">Join room</button><button id="wt">Watch</button></div><p class="muted">Watch shows the public board only, for a TV or shared laptop. Rejoining a game in progress: enter the same name and code.</p></div></div>
+  <div class="card muted">Chips: 0 is a decoy, 1–4 are strength. Flipped chips stay face-up until stacks merge. Muster (one army a round, not in your Hall): draw 2 chips if you keep the region, but defend at half strength. The chip bag is limited. Orders are sealed until everyone locks in. The points leader draws one fewer chip. Reinforcements go to your Hall or any Stronghold you hold. Enemies can't enter a Hall, but they can besiege it by holding every region around it.</div>`;
+  $('mk').onclick=()=>enter(true);$('jn').onclick=()=>enter(false);
+  $('wt').onclick=async()=>{const c=$('code').value.trim().toUpperCase();if(!c){err='Enter the room code to watch.';return render()}
+   const r=await db.doc('rooms/'+c).get().catch(()=>null);if(!r?.exists){err='No room with code '+c+'.';return render()}err='';connect(c,true)};return}
+ document.body.classList.toggle('table',watching);
+ const top=`<div class="row" style="justify-content:space-between"><span class="muted">Room <b>${ROOM}</b>${watching?' · watching':''}${host()?' · you are host':''}</span><button id="lv">Leave</button></div>`;
+ if(lobby.phase!=='game'||!S){$('map').innerHTML='';$('sub').textContent='Room '+ROOM+' · waiting in the lobby';
+  const n=lobby.seats.length;
+  P.innerHTML=top+E+`<div class="card"><p>Room code</p><h2 class="big">${ROOM}</h2><p class="muted">Open this page in another window or on another device and join with this code.</p></div>
+  <div class="card"><h2>Warriors (${n})</h2>${lobby.seats.map((x,i)=>`<p><span class="dot" style="background:${COLORS[i]??COLORS[0]}"></span> ${esc(x.name)}${x.tab===lobby.host?' (host)':''}${x.tab===TAB?' · you':''}</p>`).join('')}
+  ${host()?(lobby.seats.filter(x=>fresh(x.tab)).length>=3?`<label class="row" style="margin:8px 0"><input type="checkbox" id="bas" style="min-height:0;width:22px;height:22px" ${basicPick?'checked':''}> Basic mode (no sieges, landmarks or secret objectives). Good for a first game.</label><button class="go" id="b">Start game</button>`:wait('Need 3 to 6 players to start.')):wait('Waiting for the host to start.')}</div>`;
+  if($('bas'))$('bas').onchange=e=>basicPick=e.target.checked;const b=$('b');if(b)b.onclick=()=>newGame(lobby.seats.filter(x=>fresh(x.tab)).slice(0,6),basicPick);$('lv').onclick=leave;return}
+ $('sub').textContent=`Room ${ROOM} · Round ${S.round} of ${ROUNDS}`+(S.basic?' · Basic mode':'')+(S.round===ROUNDS?' · final round scores double':'')+(me>=0?' · you are '+S.players[me].name:' · watching');
+ const view=S.phase==='orders'?'private':S.phase==='reveal'?'reveal':'public';$('map').innerHTML=mapSVG(view);
+ const logC=S.log.length?`<div class="card log">${S.log.map(l=>`<p>${l}</p>`).join('')}</div>`:'';
+ const hb=(t)=>host()?`<button class="go" id="b">${t}</button>`:wait('Waiting for the host.');
+ const lockedIn=p=>subs[p.tab]?.round===S.round&&subs[p.tab]?.gid===S.gid;
+ const rules=`<div class="card"><details><summary>Rules</summary><div class="log">
+<p><b>Orders:</b> each army holds, moves to a neighbor, supports a fight next door (for any player) or musters. All orders are sealed and revealed at once.</p>
+<p><b>Fights:</b> highest total wins; ties go to the defender. Losers give up their best chip, plus 1 more for every 3 points they lost by, and retreat to a neighboring region they own. With nowhere to go, the army is destroyed. Attackers tied over an empty region all bounce back without losses. Two armies swapping places clash head-on first.</p>
+<p><b>Support</b> is cut if the supporting army is attacked by a real army (strength above 0).</p>
+<p><b>Muster</b> (one army per player per round, not in your Hall): +2 chips if you keep the region, but that army defends at half strength.</p><p><b>The bag:</b> chips are limited. Chips lost in fights go back into the bag at the start of the next round. When the bag is empty, no new chips come in.</p>
+<p><b>Reinforcements:</b> 1 chip + 1 per Stronghold. Place them in your Hall or a Stronghold you hold. The points leader draws one fewer.</p>
+${S.basic?'':`<p><b>Siege:</b> hold every region next to an enemy Hall. They lose their free Hall chip and can't place reinforcements there.</p>
+<p><b>Landmarks:</b> ⚒ The Forge gives +1 chip a round. ◬ Watchtower counts as a Stronghold and shows hidden chips next to it. ✦ Runestone gives +1 point a round. The Forge and Runestone are not Strongholds.</p>`}
+<p><b>Scoring:</b> 1 point per Stronghold each round; round 8 counts double.${S.basic?'':' Secret objective +5 at the end.'}</p></div></details></div>`;
+ if(S.phase==='talk')P.innerHTML=top+E+`<div class="card"><h2>Talk</h2><p>Make deals, threaten, bluff. Nothing is binding. When everyone is ready, the host starts secret orders.</p>${hb('Start secret orders')}</div>${logC}<div class="card">${scores()}</div>${rules}`;
+ else if(S.phase==='orders'&&(me<0||lockedIn(S.players[me]))){const w=S.players.filter(p=>!lockedIn(p)&&!skipped(p.tab)).map(p=>esc(p.name));
+  P.innerHTML=top+E+`<div class="card"><h2>${me<0?'Orders being written':'Orders locked in'}</h2><p>Waiting for: <b>${w.join(', ')||'everyone is in'}</b></p>${host()&&w.length&&me>=0?`<button id="skipb">Skip ${w.length===1?w[0]:'them'} this round</button>${wait('Their armies will hold.')}`:''}${me<0&&!watching?wait("You're not seated in this game. If you're rejoining, the host's window has to be open to let you back in."):''}</div>`;
+  if($('skipb'))$('skipb').onclick=()=>db.doc(`rooms/${ROOM}/meta/skip`).set({gid:S.gid,round:S.round,tabs:S.players.filter(p=>!lockedIn(p)).map(p=>p.tab)})}
+ else if(S.phase==='orders'){const mine=S.stacks.filter(s=>s.o===me),p=S.players[me],w=S.players.filter(lockedIn).length;
+  P.innerHTML=top+E+`<div class="card"><h2>${pname(me)}'s orders</h2><p class="muted">${p.obj?`Secret objective: <b>${objText(p)}</b> (+${OBJ_V}).`:'Basic mode: no secret objectives.'}${lmOf('tower',me)?' Your Watchtower reveals hidden chips next to it.':''} Numbers in brackets on the map are hidden from others. ${w} of ${S.players.length} locked in.</p></div>`+
+  (p.pend?.length?`<div class="card"><b>Reinforcements</b><div class="row" style="margin:8px 0">${p.pend.map(c=>`<span class="chip hid" style="color:${p.color}">${c.v}</span>`).join('')}</div><div class="row"><select id="post" aria-label="Where to place">${posts(me).map(r=>`<option value="${r}">${r===p.cap?'Your Hall':rn(r)}</option>`).join('')}</select><button id="place">Place here</button></div><p class="muted">${siegeBy(me)>=0?'Your Hall is besieged: place them in any region you hold, or they are lost.':'Place them at your Hall or any Stronghold you hold. Unplaced chips go to your Hall.'}</p></div>`:'')+
+  mine.map(s=>{const twins=mine.filter(x=>x!==s&&x.r===s.r),mv=legalMoves(s),o=s.ord;
+   const tgt=o.t==='hold'||o.t==='mus'?'':`<select data-to="${s.id}" aria-label="Target">${(o.t==='move'?mv:ADJ[s.r]).map(r=>`<option value="${r}" ${o.to===r?'selected':''}>${rn(r)}</option>`).join('')}</select>`;
+   const who=o.t==='sup'?`<select data-for="${s.id}" aria-label="Support which player">${S.players.map((q,i)=>`<option value="${i}" ${o.for===i?'selected':''}>${esc(q.name)}</option>`).join('')}</select>`:'';
+   return `<div class="card"><b>${rn(s.r)}</b> · strength ${sum(s)}<div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="chip ${c.u?'':'hid'}" style="color:${p.color}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" style="min-height:0">`:''}${c.v}${c.u?' (seen)':''}</label>`).join('')}</div>
+   <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}">Split off ticked</button>`:''}${twins.length?`<button data-merge="${s.id}">Merge stacks here</button>`:''}</div>
+   <div class="row" style="margin-top:8px"><select data-t="${s.id}" aria-label="Order"><option value="hold">Hold</option><option value="move" ${o.t==='move'?'selected':''}>Move</option><option value="sup" ${o.t==='sup'?'selected':''}>Support</option>${s.r!==p.cap&&!mine.some(x=>x!==s&&x.ord.t==='mus')?`<option value="mus" ${o.t==='mus'?'selected':''}>Muster (+2 chips, half defense)</option>`:''}</select>${tgt}${who}</div></div>`}).join('')+
+  `<button class="go" id="lock">Lock in orders</button>`;
+  const find=id=>S.stacks.find(s=>s.id===+id);
+  if($('place'))$('place').onclick=()=>{place(me,+$('post').value);render()};
+  P.querySelectorAll('[data-t]').forEach(el=>el.onchange=()=>{const s=find(el.dataset.t),t=el.value;
+   s.ord=t==='hold'||t==='mus'?{t}:t==='move'?{t,to:legalMoves(s)[0]}:{t,to:ADJ[s.r][0],for:me};render()});
+  P.querySelectorAll('[data-to]').forEach(el=>el.onchange=()=>{find(el.dataset.to).ord.to=+el.value;render()});
+  P.querySelectorAll('[data-for]').forEach(el=>el.onchange=()=>{find(el.dataset.for).ord.for=+el.value;render()});
+  P.querySelectorAll('[data-dosplit]').forEach(el=>el.onclick=()=>{const s=find(el.dataset.dosplit);
+   const idx=[...P.querySelectorAll(`[data-split="${s.id}"]:checked`)].map(x=>+x.value);if(!idx.length||idx.length===s.chips.length)return;
+   const moved=s.chips.filter((c,i)=>idx.includes(i));s.chips=s.chips.filter((c,i)=>!idx.includes(i));
+   S.stacks.push({id:S.nid++,o:me,r:s.r,chips:moved,ord:{t:'hold'}});render()});
+  P.querySelectorAll('[data-merge]').forEach(el=>el.onclick=()=>{const s=find(el.dataset.merge);
+   const all=S.stacks.filter(x=>x.o===me&&x.r===s.r);s.chips=all.flatMap(x=>x.chips).map(c=>({v:c.v,u:false}));
+   S.stacks=S.stacks.filter(x=>!all.includes(x)||x===s);s.ord={t:'hold'};render()});
+  $('lock').onclick=()=>{autoPlace(me);$('lock').disabled=true;
+   const plain=JSON.stringify(S.stacks.filter(s=>s.o===me)),salt=crypto.getRandomValues(new Uint32Array(4)).join('-');
+   ss('ic-seal',JSON.stringify({gid:S.gid,round:S.round,plain,salt}));
+   sha(plain+salt).then(hash=>db.doc(`rooms/${ROOM}/orders/${TAB}`).set({gid:S.gid,round:S.round,hash})).catch(e=>{err='Could not lock in: '+e.message;render()})}}
+ else if(S.phase==='reveal')P.innerHTML=top+E+`<div class="card"><h2>Reveal</h2><p class="muted">Solid arrows move, dashed arrows support.</p>${(S.sealLog||[]).map(l=>`<p><b>${esc(l)}</b></p>`).join('')}${S.stacks.filter(s=>s.ord.t!=='hold').map(s=>`<p>${pname(s.o)} ${ordText(s)}</p>`).join('')||'<p>Everyone holds.</p>'}${hb('Resolve fights')}</div>`;
+ else if(S.phase==='results')P.innerHTML=top+E+`<div class="card"><h2>Results</h2>${hb('Next round')}</div>${logC}<div class="card">${scores()}</div>${hist()}`;
+ else if(S.phase==='end'){const rank=S.players.map((p,i)=>i).sort((a,b)=>S.players[b].score-S.players[a].score);
+  P.innerHTML=top+E+`<div class="card"><p>Winner</p><h2 class="big">${pname(rank[0])}</h2>${hb('Back to lobby')}</div>${logC}<div class="card"><table><tr><th>Player</th><th>Objective</th><th>Points</th></tr>${rank.map(i=>`<tr><td>${pname(i)}</td><td>${S.players[i].obj?objText(S.players[i])+' '+(objDone(S.players[i],i)?'✓':'✗'):'—'}</td><td>${S.players[i].score}</td></tr>`).join('')}</table></div>${hist()}`}
+ if($('lv'))$('lv').onclick=leave;
+ if((S.phase==='results'||S.phase==='end')&&S.fights&&played!==S.gid+S.round){played=S.gid+S.round;playFights()}
+ const b=$('b');if(b)b.onclick=()=>{b.disabled=true;
+  if(S.phase==='talk'){S.phase='orders';commit()}
+  else if(S.phase==='reveal')resolve();
+  else if(S.phase==='results')startRound();
+  else if(S.phase==='end')roomRef.set({phase:'lobby',host:lobby.host,v:Date.now()})}}
+
+render();
+/* --- storage: Firebase Realtime Database, or localStorage for local test mode --- */
+function fireDb(){firebase.initializeApp(FIREBASE_CONFIG);const F=firebase.database(),P='ironclad/';
+ const snapOf=(s,id)=>({exists:s.exists(),id,data:()=>s.val()});
+ return{doc:p=>{const r=F.ref(P+p+'/_d'),id=p.split('/').pop();return{get:()=>r.get().then(s=>snapOf(s,id)),set:v=>r.set(v),delete:()=>F.ref(P+p).remove(),
+   onSnapshot:(cb,eb)=>{const f=s=>cb(snapOf(s,id));r.on('value',f,eb);return()=>r.off('value',f)}}},
+  collection:p=>({onSnapshot:(cb,eb)=>{const r=F.ref(P+p),f=s=>{const docs=[];s.forEach(c=>{const d=c.child('_d');if(d.exists())docs.push({exists:true,id:c.key,data:()=>d.val()})});cb({docs})};r.on('value',f,eb);return()=>r.off('value',f)}})}}
+function localDb(){const K='ironclad-local:',L=new Set(),fire=()=>L.forEach(f=>f());addEventListener('storage',e=>{if(e.key&&e.key.startsWith(K))fire()});
+ const get=p=>{try{const v=localStorage.getItem(K+p);return v?JSON.parse(v):undefined}catch{return undefined}};
+ const snap=p=>{const d=get(p);return{exists:d!==undefined,id:p.split('/').pop(),data:()=>d}};
+ const keys=()=>{try{return Object.keys(localStorage)}catch{return[]}};
+ return{doc:p=>({get:async()=>snap(p),set:async v=>{localStorage.setItem(K+p,JSON.stringify(v));setTimeout(fire,0)},delete:async()=>{localStorage.removeItem(K+p);setTimeout(fire,0)},
+   onSnapshot:cb=>{const f=()=>cb(snap(p));L.add(f);setTimeout(f,0);return()=>L.delete(f)}}),
+  collection:p=>({onSnapshot:cb=>{const f=()=>{const n=p.split('/').length;cb({docs:keys().filter(k=>k.startsWith(K+p+'/')&&k.slice(K.length).split('/').length===n+1).map(k=>snap(k.slice(K.length)))})};L.add(f);setTimeout(f,0);return()=>L.delete(f)}})}}
+try{db=FIREBASE_CONFIG?fireDb():localDb();if(!FIREBASE_CONFIG)err='Local test mode: open several tabs in this browser to play. Add a Firebase config to play across devices.'}
+catch(e){err='Could not start the game server: '+e.message}
+{const r=ss('ic-room');if(db&&r&&r!=='-'){db.doc('rooms/'+r).get().then(x=>x.exists?connect(r,ss('ic-watch')==='1'):render()).catch(()=>render())}else render()}
+}
+</script>
+</body></html>
