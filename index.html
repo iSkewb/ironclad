@@ -310,7 +310,7 @@ function render(){
  if(!ROOM){$('map').innerHTML='';$('sub').textContent='Online · 3–6 players · 8 rounds';
   P.innerHTML=E+`<div class="card"><h2>Join the war</h2><p>One person creates a room and shares the 4-letter code. Everyone else joins from their own window or device.</p>
   <div style="display:grid;gap:8px"><input id="nm" placeholder="Your name" value="${esc(ss('ic-name'))}" aria-label="Your name"><button class="go" id="mk">Create room</button>
-  <div class="row"><input id="code" placeholder="Code" maxlength="4" style="width:110px;text-transform:uppercase" aria-label="Room code"><button id="jn">Join room</button><button id="wt">Watch</button></div><p class="muted">Watch shows the public board only, for a TV or shared laptop. Rejoining a game in progress: enter the same name and code.</p></div></div>
+  <div class="row"><input id="code" placeholder="Code" maxlength="4" style="width:110px;text-transform:uppercase" aria-label="Room code"><button id="jn">Join room</button><button id="wt">Watch</button></div><p class="muted">Watch shows the public board only, for a TV or shared laptop. Rejoining a game in progress: enter the same name and code.</p><p><a href="https://iskewb.github.io/game-night/guides/ironclad.html" target="_blank" rel="noopener">How to play</a></p></div></div>
   <div class="card muted">Chips: 0 is a decoy, 1–4 are strength. Flipped chips stay face-up until stacks merge. Muster (one army a round, not in your Hall): draw 2 chips if you keep the region, but defend at half strength. The chip bag is limited. Orders are sealed until everyone locks in. The points leader draws one fewer chip. Reinforcements go to your Hall or any Stronghold you hold. Enemies can't enter a Hall, but they can besiege it by holding every region around it.</div>`;
   $('mk').onclick=()=>enter(true);$('jn').onclick=()=>enter(false);
   $('wt').onclick=async()=>{const c=$('code').value.trim().toUpperCase();if(!c){err='Enter the room code to watch.';return render()}
@@ -329,6 +329,7 @@ function render(){
  const hb=(t)=>host()?`<button class="go" id="b">${t}</button>`:wait('Waiting for the host.');
  const lockedIn=p=>subs[p.tab]?.round===S.round&&subs[p.tab]?.gid===S.gid;
  const rules=`<div class="card"><details><summary>Rules</summary><div class="log">
+<p><a href="https://iskewb.github.io/game-night/guides/ironclad.html" target="_blank" rel="noopener">Full how-to-play guide</a></p>
 <p><b>Orders:</b> each army holds, moves to a neighbor, supports a fight next door (for any player) or musters. All orders are sealed and revealed at once.</p>
 <p><b>Fights:</b> highest total wins; ties go to the defender. Losers give up their best chip, plus 1 more for every 3 points they lost by, and retreat to a neighboring region they own. With nowhere to go, the army is destroyed. Attackers tied over an empty region all bounce back without losses. Two armies swapping places clash head-on first.</p>
 <p><b>Support</b> is cut if the supporting army is attacked by a real army (strength above 0).</p>
