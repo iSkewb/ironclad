@@ -85,6 +85,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 #map .tgt{cursor:pointer}#map .tgt circle{animation:tglow 1.1s ease-in-out infinite alternate}#map .tgt.on circle{animation:none}#map .tgt:hover circle{fill-opacity:.3}
 @keyframes tglow{from{stroke-opacity:.45}to{stroke-opacity:1}}
 #map .actring{animation:glow 1.4s ease-in-out infinite alternate}
+.legb{min-height:36px;width:36px;padding:0;border-radius:50%;font-size:18px}.legb[aria-pressed=true]{background:linear-gradient(#ad3a30,#7a231d)}
+.legend{display:grid;gap:4px;margin-top:10px;padding:10px;border-radius:8px;background:#1e2b25;color:var(--birch);font-size:15px}.legend div{display:grid;grid-template-columns:2.6em 1fr;gap:8px;align-items:baseline}.legend b{color:var(--gold);text-align:center;font-family:Grenze,serif}
 .ords{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin-top:10px}
 .ords button{display:grid;justify-items:center;gap:0;padding:6px 4px;font-size:14px;line-height:1.1;background:linear-gradient(#5a4632,#3b2c1c)}.oi{font-size:22px;line-height:1.2}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pick button{background:light-dark(#efe3c6,#2b2a22);color:var(--ink);box-shadow:none;border:2px solid var(--line);display:inline-flex;align-items:center;gap:4px;font-size:15px}
@@ -132,8 +134,8 @@ function buildMap(N,basic){basic=!!basic;if(NM===N&&NB===basic)return;NM=N;NB=ba
  const e=(a,b)=>{if(a!==b&&!ADJ[a].includes(b)){ADJ[a].push(b);ADJ[b].push(a)}};
  for(let i=0;i<N;i++){const c=i,mi=N+i,o=2*N+i,n=3*N+i;
   e(c,mi);e(c,o);e(c,2*N+m(i-1));e(mi,o);e(mi,2*N+m(i-1));e(mi,n);e(mi,3*N+m(i-1));e(o,n);e(n,3*N+m(i+1));e(n,4*N)}}
-const BAG={0:12,1:14,2:12,3:8,4:5},BAG_X=1.75; // BAG_X sizes the bag so income lasts all 8 rounds
-const CROWN_V=3; // The Crown scores this many points a round
+const BAG={0:12,1:14,2:12,3:8,4:5},BAG_X=1.3; // BAG_X sizes the bag so it runs short around round 7
+const CROWN_V=2,TRIB_MAX=3; // The Crown scores this many points a round
 const byScore=()=>S.players.map((p,i)=>i).sort((a,b)=>S.players[a].score-S.players[b].score||a-b); // trailing player first
 const pts=i=>R.reduce((a,r,j)=>a+(r.s&&S.own[j]===i?(j===4*NM?CROWN_V:1):0),0);
 const ROUNDS=8;
@@ -242,8 +244,8 @@ function legalMoves(s){return ADJ[s.r].filter(r=>{const c=capOf(r);return c<0||c
 function resolve(){
  const log=[],done=new Set(),mu=new Set();
  for(const s of [...S.stacks].sort((a,b)=>a.id-b.id))if(s.ord.t==='mus'){if(mu.has(s.o)||s.r===S.players[s.o].cap||R[s.r].s)s.ord={t:'hold'};else mu.add(s.o)}
- for(const s of [...S.stacks])if(s.ord.t==='trib'){const to=s.ord.for;if(to==null||to===s.o||!S.players[to]||!s.chips.length){s.ord={t:'hold'};continue}
-  const cap=S.players[to].cap,n=s.chips.length;let h=S.stacks.find(x=>x.o===to&&x.r===cap);if(!h){h={id:S.nid++,o:to,r:cap,chips:[],ord:{t:'hold'}};S.stacks.push(h)}
+ for(const s of [...S.stacks])if(s.ord.t==='trib'){const to=s.ord.for;if(to==null||to===s.o||!S.players[to]||!s.chips.length||s.chips.length>TRIB_MAX){s.ord={t:'hold'};continue}
+  const cap=S.players[to].cap,n=s.chips.length,h={id:S.nid++,o:to,r:cap,chips:[],ord:{t:'hold'}};S.stacks.push(h); // a gift is its own army that holds this round
   h.chips.push(...s.chips.map(c=>({v:c.v,u:false})));s.chips=[];s.ord={t:'hold'};log.push(`<b>Tribute:</b> ${pname(s.o)} sends ${pname(to)} ${n} chip${n===1?'':'s'} from ${rn(s.r)}.`)}
  S.stacks=S.stacks.filter(s=>s.chips.length);
  for(const a of S.stacks)for(const b of S.stacks){if(a.o===b.o||done.has(a.id)||a.ord.t!=='move'||b.ord.t!=='move'||a.ord.to!==b.r||b.ord.to!==a.r)continue;
@@ -471,8 +473,13 @@ const hist=()=>{const h=(S.history||[]).slice(0,-1).reverse();return h.length?`<
 let drawK='';
 const tk=(v,j,pop)=>`<span class="tk${v==null?' dn':''}${pop?' pop':''}"${pop?` style="animation-delay:${.25+j*.12}s"`:''}>${v==null?'?':v}</span>`;
 const TAG={lead:['♛ −1','Points leader draws one fewer'],forge:['⚒ +1','The Forge: one extra chip'],siege:['⛓ −1','Hall besieged: no Hall chip'],short:['bag empty','The bag ran out']};
+let legOn=false;
+const LEG={orders:[['🛡','Hold: stay and defend'],['➜','Move: go to a neighbor'],['✚','Support: add strength to a fight next door, for anyone'],['⚑','Muster: +2 chips, but half defense. Not in your Hall or on a Stronghold'],['⛀','Tribute: give an army of up to 3 chips to a player'],['✂ ⧉','Split picked chips off, or merge armies'],['⚔','Army strength'],['♜','Stronghold: scores points, The Crown scores 2'],['★','Your secret objective, +5 at the end'],['🔒','Players locked in'],['◌','Gold dashed chips are hidden from others']],
+ draw:[['👜','Chips left in the bag'],['♛ −1','Points leader draws one fewer'],['⚒ +1','The Forge gives one extra'],['⛓ −1','Besieged Hall: no Hall chip'],['↓','Last place draws first when chips run short']]};
+const legBtn=()=>`<button class="legb" data-leg aria-pressed="${legOn}" aria-label="What the icons mean">?</button>`;
+const legend=k=>legOn?`<div class="legend">${LEG[k].map(([i,t])=>`<div><b>${i}</b><span>${t}</span></div>`).join('')}</div>`:'';
 function drawCard(pop){const order=S.players.map((p,i)=>i).sort((a,b)=>(b===me)-(a===me));
- return `<div class="card"><div class="bagrow" title="Chips left in the bag"><svg viewBox="-32 -34 64 66" width="52" height="54" aria-hidden="true"><path d="M-9-27h18l-5 9c17 6 25 21 23 35-2 12-15 15-28 15s-26-3-28-15c-2-14 6-29 23-35z" fill="#8a6a45" stroke="#2a1f16" stroke-width="3" stroke-linejoin="round"/><path d="M-12-17h24" stroke="#c9a24a" stroke-width="4" stroke-linecap="round"/><path d="M-8 8h16" stroke="#6a5139" stroke-width="3"/></svg><span class="bagn">${S.bagLeft??S.bag.length}</span></div>
+ return `<div class="card"><div class="bagrow" title="Chips left in the bag"><svg viewBox="-32 -34 64 66" width="52" height="54" aria-hidden="true"><path d="M-9-27h18l-5 9c17 6 25 21 23 35-2 12-15 15-28 15s-26-3-28-15c-2-14 6-29 23-35z" fill="#8a6a45" stroke="#2a1f16" stroke-width="3" stroke-linejoin="round"/><path d="M-12-17h24" stroke="#c9a24a" stroke-width="4" stroke-linecap="round"/><path d="M-8 8h16" stroke="#6a5139" stroke-width="3"/></svg><span class="bagn">${S.bagLeft??S.bag.length}</span><span style="margin-left:auto">${legBtn()}</span></div>${legend('draw')}
  ${order.map(i=>{const p=S.players[i],d=p.drew||{n:0,k:0,why:[]},ch=i===me?(p.pend||[]).map(c=>c.v):Array(d.n).fill(null),tags=[...d.why,...(d.n<d.k?['short']:[])];
   return `<div class="drow${i===me?' me':''}"><span class="who" style="color:${p.color}"><svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true">${sig(i,0,0,1,p.color)}</svg>${esc(p.name)}</span><span class="tks">${ch.length?ch.map((v,j)=>tk(v,j,pop)).join(''):'<span class="tk empty">0</span>'}</span><span>${tags.map(t=>`<span class="tag" title="${TAG[t][1]}">${TAG[t][0]}</span>`).join('')}</span></div>`}).join('')}</div>`}
 function render(){
@@ -482,7 +489,7 @@ function render(){
   P.innerHTML=E+`<div class="card"><h2>Join the war</h2><p>One person creates a room and shares the 4-letter code. Everyone else joins from their own window or device.</p>
   <div style="display:grid;gap:8px"><input id="nm" placeholder="Your name" value="${esc(ss('ic-name'))}" aria-label="Your name"><button class="go" id="mk">Create room</button>
   <div class="row"><input id="code" placeholder="Code" maxlength="4" style="width:110px;text-transform:uppercase" aria-label="Room code"><button id="jn">Join room</button><button id="wt">Watch</button></div><p class="muted">Watch shows the public board only, for a TV or shared laptop. Rejoining a game in progress: enter the same name and code.</p><p><a href="https://iskewb.github.io/game-night/guides/ironclad.html" target="_blank" rel="noopener">How to play</a></p></div></div>
-  <div class="card muted">Chips: 0 is a decoy, 1–4 are strength. Flipped chips stay face-up until stacks merge. Muster (one army a round, not in your Hall or on a Stronghold): draw 2 chips if you keep the region, but defend at half strength. Tribute hands an army's chips to another player's Hall at the reveal. The Crown scores 3 points a round. When chips run short, the player in last place draws first. Orders are sealed until everyone locks in. The points leader draws one fewer chip. Reinforcements go to your Hall or any Stronghold you hold. Enemies can't enter a Hall, but they can besiege it by holding every region around it.</div>`;
+  <div class="card muted">Chips: 0 is a decoy, 1–4 are strength. Flipped chips stay face-up until stacks merge. Muster (one army a round, not in your Hall or on a Stronghold): draw 2 chips if you keep the region, but defend at half strength. Tribute hands an army of up to 3 chips to another player's Hall at the reveal. The Crown scores 2 points a round. When chips run short, the player in last place draws first. Orders are sealed until everyone locks in. The points leader draws one fewer chip. Reinforcements go to your Hall or any Stronghold you hold. Enemies can't enter a Hall, but they can besiege it by holding every region around it.</div>`;
   $('mk').onclick=()=>enter(true);$('jn').onclick=()=>enter(false);
   $('wt').onclick=async()=>{const c=$('code').value.trim().toUpperCase();if(!c){err='Enter the room code to watch.';return render()}
    const r=await db.doc('rooms/'+c).get().catch(()=>null);if(!r?.exists){err='No room with code '+c+'.';return render()}err='';connect(c,true)};return}
@@ -511,12 +518,12 @@ function render(){
 <p><b>Orders:</b> each army holds, moves to a neighbor, supports a fight next door (for any player) or musters. All orders are sealed and revealed at once.</p>
 <p><b>Fights:</b> highest total wins; ties go to the defender. Losers give up their best chip, plus 1 more for every 3 points they lost by, and retreat to a neighboring region they own. With nowhere to go, the army is destroyed. Attackers tied over an empty region all bounce back without losses. Two armies swapping places clash head-on first.</p>
 <p><b>Support</b> is cut if the supporting army is attacked by a real army (strength above 0).</p>
-<p><b>Tribute:</b> a sealed order that sends all of an army's chips to another player's Hall, before any fighting. Split off the chips you want to give first. Use it to pay for deals, and check at the reveal whether others paid.</p>
+<p><b>Tribute:</b> a sealed order that sends an army of up to 3 chips to another player's Hall, before any fighting. The gift arrives as its own army and holds that round. Split off the chips you want to give first. Use it to pay for deals, and check at the reveal whether others paid.</p>
 <p><b>Muster</b> (one army per player per round, not in your Hall and not on a Stronghold): +2 chips if you keep the region, but that army defends at half strength.</p><p><b>The bag:</b> chips are limited. Chips lost in fights go back into the bag at the start of the next round. When the bag is empty, no new chips come in. Whenever chips are handed out, the player in last place draws first.</p>
 <p><b>Reinforcements:</b> 1 chip + 1 per Stronghold. Place them in your Hall or a Stronghold you hold. The points leader draws one fewer.</p>
 ${S.basic?'':`<p><b>Siege:</b> hold every region next to an enemy Hall. They lose their free Hall chip and can't place reinforcements there.</p>
 <p><b>Landmarks:</b> ⚒ The Forge gives +1 chip a round. ◬ Watchtower counts as a Stronghold and shows hidden chips next to it. ✦ Runestone gives +1 point a round. The Forge and Runestone are not Strongholds.</p>`}
-<p><b>Scoring:</b> 1 point per Stronghold each round, and The Crown in the center scores 3; round 8 counts double.${S.basic?'':' Secret objective +5 at the end.'}</p></div></details></div>`;
+<p><b>Scoring:</b> 1 point per Stronghold each round, and The Crown in the center scores 2; round 8 counts double.${S.basic?'':' Secret objective +5 at the end.'}</p></div></details></div>`;
  if(S.phase==='talk'){const dk=S.gid+S.round,fresh=drawK!==dk;drawK=dk;
   P.innerHTML=top+E+`<div class="card"><h2>Talk</h2><p class="muted">Deal, threaten, bluff. Nothing binds.</p>${hb('Seal orders')}</div>${S.round>1&&S.players.some(p=>p.drew)?drawCard(fresh):logC}<div class="card">${scores()}</div>${rules}`;
   if(fresh&&S.round>1)(S.players[me]?.pend||[]).forEach((c,j)=>AU.sfx('chip',.25+j*.12))}
@@ -524,13 +531,13 @@ ${S.basic?'':`<p><b>Siege:</b> hold every region next to an enemy Hall. They los
   P.innerHTML=top+E+`<div class="card"><h2>${me<0?'Orders being written':'Orders locked in'}</h2>${me>=0?`<svg class="${sealK===S.gid+S.round?'':'stamp'}" viewBox="-44 -44 88 88" aria-hidden="true" style="width:84px;height:84px;display:block;margin:4px auto 0"><path d="M0-40C10-42 14-34 22-33S38-30 37-20 42-6 40 2 38 16 33 22 28 38 18 38 6 42-2 40-16 41-22 35-36 30-37 20-42 6-40-2-37-16-32-24-24-36-14-37-8-39 0-40Z" fill="#8f231c"/><circle r="26" fill="none" stroke="#c2463b" stroke-width="3"/>${sig(me,0,0,1.6,'#e3a49a')}</svg>`:''}<p>Waiting for: <b>${w.join(', ')||'everyone is in'}</b></p>${host()&&w.length&&me>=0?`<button id="skipb">Skip ${w.length===1?w[0]:'them'} this round</button>${wait('Their armies will hold.')}`:''}${me<0&&!watching?wait("You're not seated in this game. If you're rejoining, the host's window has to be open to let you back in."):''}</div>`;
   if($('skipb'))$('skipb').onclick=()=>db.doc(`rooms/${ROOM}/meta/skip`).set({gid:S.gid,round:S.round,tabs:S.players.filter(p=>!lockedIn(p)).map(p=>p.tab)})}
  else if(S.phase==='orders'){const mine=S.stacks.filter(s=>s.o===me),p=S.players[me],w=S.players.filter(lockedIn).length;
-  P.innerHTML=top+E+`<div class="card"><div class="row" style="justify-content:space-between"><h2>Your orders</h2><span class="tag" title="Players locked in">🔒 ${w}/${S.players.length}</span></div>${p.obj?`<p style="margin:6px 0 0"><span class="tag" title="Secret objective, +${OBJ_V} at the end">★ ${objText(p)}</span></p>`:''}${lmOf('tower',me)?'<p class="muted">◬ Your Watchtower shows hidden chips next to it.</p>':''}</div>`+
+  P.innerHTML=top+E+`<div class="card"><div class="row" style="justify-content:space-between"><h2>Your orders</h2><span class="row"><span class="tag" title="Players locked in">🔒 ${w}/${S.players.length}</span>${legBtn()}</span></div>${legend('orders')}${p.obj?`<p style="margin:6px 0 0"><span class="tag" title="Secret objective, +${OBJ_V} at the end">★ ${objText(p)}</span></p>`:''}${lmOf('tower',me)?'<p class="muted">◬ Your Watchtower shows hidden chips next to it.</p>':''}</div>`+
   (p.pend?.length?`<div class="card" title="${siegeBy(me)>=0?'Your Hall is besieged: place them in any region you hold, or they are lost.':'Unplaced chips go to your Hall.'}"><div class="row" style="justify-content:space-between"><b>New chips</b><span class="tks">${p.pend.map(c=>tk(c.v)).join('')}</span></div><div class="row" style="margin-top:10px">${posts(me).map(r=>`<button data-post="${r}">${r===p.cap?'⌂ Hall':'♜ '+rn(r)}</button>`).join('')}</div></div>`:'')+
   mine.map(s=>{const twins=mine.filter(x=>x!==s&&x.r===s.r),mv=legalMoves(s),o=s.ord;
    const tgt=o.t==='hold'||o.t==='mus'||o.t==='trib'?'':`<div class="pick" role="group" aria-label="Target">${(o.t==='move'?mv:ADJ[s.r]).map(r=>`<button data-oto="${s.id}:${r}" aria-pressed="${o.to===r}">${R[r].s?'♜ ':''}${rn(r)}</button>`).join('')}</div>`;
    const who=o.t==='sup'||o.t==='trib'?`<div class="pick" role="group" aria-label="${o.t==='sup'?'Support':'Pay'} which player">${S.players.map((q,i)=>o.t==='trib'&&i===me?'':`<button data-ofor="${s.id}:${i}" aria-pressed="${o.for===i}" style="color:${q.color}"><svg viewBox="-12 -12 24 24" width="18" height="18" aria-hidden="true">${sig(i,0,0,1,q.color)}</svg>${esc(q.name)}</button>`).join('')}</div>`:'';
    const canMus=s.r!==p.cap&&!R[s.r].s&&!mine.some(x=>x!==s&&x.ord.t==='mus');
-   const OB=[['hold','🛡','Hold','Stay and defend'],['move','➜','Move','Move to a neighbor'],['sup','✚','Support','Add strength to a fight next door'],...(canMus?[['mus','⚑','Muster','+2 chips, but defend at half strength']]:[]),['trib','⛀','Tribute','Give these chips to another player']];
+   const OB=[['hold','🛡','Hold','Stay and defend'],['move','➜','Move','Move to a neighbor'],['sup','✚','Support','Add strength to a fight next door'],...(canMus?[['mus','⚑','Muster','+2 chips, but defend at half strength']]:[]),...(s.chips.length<=TRIB_MAX?[['trib','⛀','Tribute','Give these chips to another player']]:[])];
    return `<div class="card army${s.id===actId?' act':''}" data-army="${s.id}"><div class="row" style="justify-content:space-between"><b>${rn(s.r)}</b><span class="tag" title="Strength">⚔ ${sum(s)}</span></div><div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}</div>
    <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}" title="Split the picked chips into a new army">✂ Split</button>`:''}${twins.length?`<button data-merge="${s.id}" title="Merge your armies here">⧉ Merge</button>`:''}</div>
    <div class="ords" role="group" aria-label="Order">${OB.map(([v,ic,l,t])=>`<button data-ot="${s.id}:${v}" aria-pressed="${o.t===v}" title="${t}"><span class="oi">${ic}</span>${l}</button>`).join('')}</div>${tgt}${who}</div>`}).join('')+
@@ -560,6 +567,7 @@ ${S.basic?'':`<p><b>Siege:</b> hold every region next to an enemy Hall. They los
  else if(S.phase==='end'){const rank=S.players.map((p,i)=>i).sort((a,b)=>S.players[b].score-S.players[a].score);
   P.innerHTML=top+E+`<div class="card"><p>Winner</p><h2 class="big">${pname(rank[0])}</h2>${hb('Back to lobby')}</div>${logC}<div class="card"><table><tr><th>Player</th><th>Objective</th><th>Points</th></tr>${rank.map(i=>`<tr><td>${pname(i)}</td><td>${S.players[i].obj?objText(S.players[i])+' '+(objDone(S.players[i],i)?'✓':'✗'):'—'}</td><td>${S.players[i].score}</td></tr>`).join('')}</table></div>${hist()}`}
  if($('lv'))$('lv').onclick=leave;
+ P.querySelectorAll('[data-leg]').forEach(el=>el.onclick=()=>{legOn=!legOn;AU.sfx('tick');render()});
  onPhase();if(S.phase==='orders'&&me>=0&&subs[S.players[me].tab]?.round===S.round)sealK=S.gid+S.round;
  const b=$('b');if(b)b.onclick=()=>{b.disabled=true;
   if(S.phase==='talk'){S.phase='orders';commit()}
