@@ -306,7 +306,7 @@ const sig=(i,x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="${
 
 function newGame(list,basic){
  const names=list.map(x=>x.name),N=names.length;const seed=lobby.seed??Math.floor(Math.random()*1e9);buildMap(N,basic,seed);const seats=names.map((n,i)=>i);const strong=shuffle(R.map((r,i)=>i).filter(i=>R[i].s&&i!==CR));
- S={seed,gid:Math.random().toString(36).slice(2,8),phase:'talk',round:1,cur:0,nid:1,log:[],bag:[],disc:[],stacks:[],own:R.map(()=>null),
+ S={seed,gid:Math.random().toString(36).slice(2,8),phase:'orders',round:1,cur:0,nid:1,log:[],bag:[],disc:[],stacks:[],own:R.map(()=>null),
   players:names.map((n,i)=>({name:n,color:COLORS[seats[i]],cap:seats[i],obj:null,score:0,wins:0,tab:list[i].tab}))};
  if(!basic){const kinds=shuffle(['crown','wins','siege',...Array(N).fill('hold')]).slice(0,N);let hi=0;
  S.players.forEach((p,i)=>{const k=kinds[i];p.obj=k==='hold'?{k,r:strong[hi++]}:k==='wins'?{k,n:3}:{k}})}
@@ -322,7 +322,7 @@ function startRound(){
  byScore().forEach(i=>{const p=S.players[i],sg=siegeBy(i)>=0,fg=lmOf('forge',i);const k=Math.max(sg?0:1,(sg?0:1)+held(i)+(fg?1:0)-(i===lead?1:0));p.pend=drawN(k);
   p.drew={k,n:p.pend.length,why:[i===lead?'lead':'',fg?'forge':'',sg?'siege':''].filter(Boolean)}});
  S.bagLeft=S.bag.length;
- S.phase='talk';commit()}
+ S.phase='orders';commit()}
 
 function place(i,r){const p=S.players[i];if(!p.pend?.length)return;let s=S.stacks.find(s=>s.o===i&&s.r===r);
  if(!s){s={id:S.nid++,o:i,r,chips:[],ord:{t:'hold'}};S.stacks.push(s)}s.chips.push(...p.pend);p.pend=[]}
@@ -507,7 +507,7 @@ function commit(){lastV=null;lastRaw=JSON.stringify(S);roomRef.set({phase:'game'
 const jarlSub=t=>{const x=subs[t];return x&&x.gid===S.gid&&x.round===0&&JARLS[x.jarl]?x.jarl:null};
 function jarlSent(){const p=S.players[me];if(!p)return null;const x=jarlSub(TAB);if(x)return x;const l=ss('ic-jarl').split(':');return l[0]===S.gid&&p.offer.includes(l[1])?l[1]:null}
 function maybeJarl(force){if(!host()||!S||S.phase!=='jarl')return;if(!force&&!S.players.every(p=>jarlSub(p.tab)))return;
- S.players.forEach(p=>{const k=jarlSub(p.tab);p.jarl=k&&p.offer.includes(k)?k:p.offer[0]});S.phase='talk';commit()}
+ S.players.forEach(p=>{const k=jarlSub(p.tab);p.jarl=k&&p.offer.includes(k)?k:p.offer[0]});S.phase='orders';commit()}
 const jarlsCard=()=>S.players.some(p=>p.jarl)?`<div class="card"><div class="jrow">${S.players.map((p,i)=>`<span style="color:${p.color};font-weight:700">${esc(p.name)}</span>${jbadge(i)}`).map(x=>`<span>${x}</span>`).join('')}</div></div>`:'';
 async function maybeMerge(){
  if(!host()||!S||S.phase!=='orders'||merged===S.gid+S.round)return;
@@ -577,7 +577,7 @@ function onPhase(){const pk=S?S.gid+'|'+S.round+'|'+S.phase:ROOM?'lobby':'title'
  if(!S){AU.mood('calm');return}const ph=S.phase;
  AU.mood(ph==='orders'?'tense':ph==='reveal'||ph==='results'||ph==='end'?'battle':'calm');if(first)return;
  if(ph==='talk'){banner('Round '+S.round,S.round===ROUNDS?'Final round · scores count double':'Parley · make deals, make threats');AU.sfx('horn')}
- else if(ph==='orders'){banner('Seal your orders','Hidden until everyone locks in');AU.sfx('roll')}
+ else if(ph==='orders'){banner('Round '+S.round,S.round===ROUNDS?'Final round · scores count double':'Talk it out, then lock in your orders');AU.sfx('horn')}
  else if(ph==='jarl'){banner('Choose your Jarl','One power for the whole game');AU.sfx('horn')}
  else if(ph==='reveal'){banner('Reveal!','Every order at once');AU.sfx('horn2')}}
 const hist=()=>{const h=(S.history||[]).slice(0,-1).reverse();return h.length?`<div class="card"><h2>Earlier rounds</h2>${h.map(x=>`<details><summary>Round ${x.round}</summary><div class="log">${x.log.map(l=>`<p>${l}</p>`).join('')}</div></details>`).join('')}</div>`:''};
@@ -620,8 +620,7 @@ function roundCard(){const g=S.gain||[],ev=S.ev||[],tk=S.took||[];
  <details style="margin-top:10px"><summary>Full log</summary><div class="log">${S.log.map(l=>`<p>${l}</p>`).join('')}</div></details></div>`}
 const coachOff=()=>{try{return localStorage.getItem('ic-coach')==='off'}catch{return false}};
 const COACH={jarl:[['flag','Each Jarl bends one rule for you, all game long.'],['obj','Pick the one that fits how you want to play.']],
- talk:[['sup','Talk out loud: offer deals, make threats. Nothing binds.'],['lock','When everyone is ready, the host taps Seal orders.']],
- orders:[['hold','Give each army card an order.'],['move','For Move or Support, tap a glowing region on the map.'],['lock','Lock in. Nobody sees orders until everyone has locked in.']],
+ orders:[['sup','Talk out loud while you plan: offer deals, make threats. Nothing binds.'],['hold','Give each army card an order.'],['move','For Move or Support, tap a glowing region on the map.'],['lock','Lock in. Nobody sees orders until everyone has locked in.']],
  reveal:[['move','Every order appears at once. Solid arrows move, dashed arrows support.'],['str','The host taps Resolve fights.']],
  results:[['str','Highest total wins. Ties go to the defender.'],['strong','Each Stronghold you hold scores 1 point a round. The Crown scores 2.']]};
 const coach=ph=>S.round===1&&!coachOff()&&COACH[ph]&&me>=0?`<div class="card coach"><div class="row" style="justify-content:space-between"><b>First round</b><button data-coach style="min-height:34px;padding:2px 12px">Got it</button></div><ol>${COACH[ph].map(([i,t],k)=>`<li><i>${k+1}</i><span>${ico(i,16)} ${t}</span></li>`).join('')}</ol></div>`:'';
@@ -694,11 +693,12 @@ ${S.basic?'':`<p><b>Jarls:</b> at the start everyone picks one of two leaders, e
    :`<div class="card"><h2>${p?'Jarl chosen':'Jarls being chosen'}</h2>${p?`<div class="jpick" style="grid-template-columns:1fr"><div class="jcard" aria-pressed="true">${jic(pick,64)}<b>${JARLS[pick][0]}</b><span>${JARLS[pick][1]}</span></div></div>`:''}<p>Waiting for: <b>${w.join(', ')||'everyone is in'}</b></p>${host()&&w.length?`<button id="jskip">Pick for ${w.length===1?w[0]:'them'}</button>`:''}</div>`)+rules;
   P.querySelectorAll('[data-jarl]').forEach(el=>el.onclick=()=>{AU.sfx('seal');const k=el.dataset.jarl;ss('ic-jarl',S.gid+':'+k);db.doc(`rooms/${ROOM}/orders/${TAB}`).set({gid:S.gid,round:0,jarl:k}).catch(e=>{err='Could not pick: '+e.message;render()});render()});
   if($('jskip'))$('jskip').onclick=()=>maybeJarl(true)}
- else if(S.phase==='talk'){const dk=S.gid+S.round,fresh=drawK!==dk;drawK=dk;
-  P.innerHTML=top+E+`<div class="card"><h2>Talk</h2><p class="muted">Deal, threaten, bluff. Nothing binds.</p>${hb('Seal orders')}</div>${coach('talk')}${jarlsCard()}${S.round>1&&S.players.some(p=>p.drew)?drawCard(fresh):logC}<div class="card">${scores()}</div>${rules}`;
-  if(fresh&&S.round>1)(S.players[me]?.pend||[]).forEach((c,j)=>AU.sfx('chip',.25+j*.12))}
- else if(S.phase==='orders'&&(me<0||lockedIn(S.players[me]))){const w=S.players.filter(p=>!lockedIn(p)&&!skipped(p.tab)).map(p=>esc(p.name));
+ const dk=S.gid+S.round,freshD=drawK!==dk;if(S.phase==='orders')drawK=dk;
+ const extras=pop=>`${S.round>1&&S.players.some(p=>p.drew)?drawCard(pop):''}${jarlsCard()}<div class="card">${scores()}</div>${rules}`;
+ if(S.phase==='orders'&&freshD&&S.round>1&&me>=0)(S.players[me]?.pend||[]).forEach((c,j)=>AU.sfx('chip',.6+j*.12));
+ if(S.phase==='orders'&&(me<0||lockedIn(S.players[me]))){const w=S.players.filter(p=>!lockedIn(p)&&!skipped(p.tab)).map(p=>esc(p.name));
   P.innerHTML=top+E+`<div class="card"><h2>${me<0?'Orders being written':'Orders locked in'}</h2>${me>=0?`<svg class="${sealK===S.gid+S.round?'':'stamp'}" viewBox="-44 -44 88 88" aria-hidden="true" style="width:84px;height:84px;display:block;margin:4px auto 0"><path d="M0-40C10-42 14-34 22-33S38-30 37-20 42-6 40 2 38 16 33 22 28 38 18 38 6 42-2 40-16 41-22 35-36 30-37 20-42 6-40-2-37-16-32-24-24-36-14-37-8-39 0-40Z" fill="#8f231c"/><circle r="26" fill="none" stroke="#c2463b" stroke-width="3"/>${sig(me,0,0,1.6,'#e3a49a')}</svg>`:''}<p>Waiting for: <b>${w.join(', ')||'everyone is in'}</b></p>${host()&&w.length&&me>=0?`<button id="skipb">Skip ${w.length===1?w[0]:'them'} this round</button>${wait('Their armies will hold.')}`:''}${me<0&&!watching?wait("You're not seated in this game. If you're rejoining, the host's window has to be open to let you back in."):''}</div>`;
+  P.insertAdjacentHTML('beforeend',extras(false));
   if($('skipb'))$('skipb').onclick=()=>db.doc(`rooms/${ROOM}/meta/skip`).set({gid:S.gid,round:S.round,tabs:S.players.filter(p=>!lockedIn(p)).map(p=>p.tab)})}
  else if(S.phase==='orders'){const mine=S.stacks.filter(s=>s.o===me),p=S.players[me],w=S.players.filter(lockedIn).length;
   P.innerHTML=top+E+`<div class="card"><div class="row" style="justify-content:space-between"><h2>Your orders</h2><span class="row"><span class="tag" title="Players locked in">${ico('lock',15)} ${w}/${S.players.length}</span>${legBtn()}</span></div>${legend('orders')}${p.obj?`<p style="margin:6px 0 0"><span class="tag" title="Secret objective, +${OBJ_V} at the end">${ico('obj',15)} ${objText(p)}</span></p>`:''}${p.jarl?`<p style="margin:6px 0 0">${jbadge(me)} <span class="muted">${JARLS[p.jarl][1]}</span></p>`:''}${lmOf('tower',me)?`<p class="muted">${ico('tower',16)} Your Watchtower shows hidden chips next to it.</p>`:''}</div>`+
@@ -711,7 +711,7 @@ ${S.basic?'':`<p><b>Jarls:</b> at the start everyone picks one of two leaders, e
    return `<div class="card army${s.id===actId?' act':''}" data-army="${s.id}"><div class="row" style="justify-content:space-between"><b>${rn(s.r)}</b><span class="tag" title="Strength">${ico('str',15)} ${sum(s)}</span></div><div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}</div>
    <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}" title="Split the picked chips into a new army">${ico('split',16)} Split</button>`:''}${twins.length?`<button data-merge="${s.id}" title="Merge your armies here">${ico('merge',16)} Merge</button>`:''}</div>
    <div class="ords" role="group" aria-label="Order">${OB.map(([v,ic,l,t])=>`<button data-ot="${s.id}:${v}" aria-pressed="${o.t===v}" title="${t}"><span class="oi">${ico(ic,24)}</span>${l}</button>`).join('')}</div>${tgt}${who}</div>`}).join('')+
-  `<button class="go" id="lock">Lock in orders</button>`;
+  `<button class="go" id="lock">Lock in orders</button>`+extras(freshD);
   if(coach('orders'))P.insertAdjacentHTML('afterbegin',coach('orders'));
   const find=id=>S.stacks.find(s=>s.id===+id);
   P.querySelectorAll('[data-army]').forEach(el=>el.addEventListener('pointerdown',()=>{if(actId!==+el.dataset.army){actId=+el.dataset.army;drawMap(mapSVG('private'));P.querySelectorAll('.army').forEach(c=>c.classList.toggle('act',c===el))}}));
