@@ -37,9 +37,12 @@ header{background:var(--pine);color:var(--birch);padding:16px;border-bottom:6px 
 header h1{font-size:46px;color:var(--birch)}header p{margin:4px 0 0;color:var(--gold);font-family:Grenze,serif;font-weight:600}
 main{max-width:1640px;margin:0 auto;padding:14px 16px 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
-@media(min-width:1200px){main{grid-template-columns:minmax(0,1.8fr) minmax(360px,1fr)}#mw{position:sticky;top:10px;align-self:start;justify-self:center;width:min(100%,calc(100vh - 24px))}}
+@media(min-width:1200px){.army .tk{width:34px;height:34px;font-size:19px}.ords button{padding:4px;min-height:52px}.army [data-dosplit],.army [data-merge]{min-height:38px;padding:4px 10px}}
+@media(min-width:1200px){header{padding:8px 16px}header h1{font-size:38px}}
+#side:empty{display:none}#side{display:grid;gap:12px;align-content:start}div.aside:not(.row){display:grid;gap:12px}
+@media(min-width:1200px){main{grid-template-columns:minmax(0,1.8fr) minmax(360px,1fr)}main.three{max-width:2000px;padding-bottom:12px;grid-template-columns:minmax(260px,330px) minmax(0,1fr) minmax(360px,440px)}#side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;scrollbar-width:thin}#mw{position:sticky;top:10px;align-self:start;justify-self:center;width:min(100%,calc(100vh - 128px))}}
 /* each layer gets its own GPU layer, so an animation only repaints the small layer it lives in */
-.lay{position:absolute;left:7px;top:7px;width:calc(100% - 14px);height:calc(100% - 14px);pointer-events:none;will-change:transform}#fx .tgt{pointer-events:auto}#map{will-change:transform}
+.lay{position:absolute;left:7px;top:7px;width:calc(100% - 14px);height:calc(100% - 14px);pointer-events:none;will-change:transform}#map{will-change:transform}
 #mapimg{position:absolute;left:7px;top:7px;width:calc(100% - 14px);aspect-ratio:1;pointer-events:none;border-radius:8px}
 #map{position:relative;width:100%;height:auto;background:transparent;border-radius:14px;display:block;border:7px solid #3b2f24;box-shadow:0 0 0 2px #1a130d,inset 0 0 40px #000a}
 #panel{display:grid;gap:12px;align-content:start}
@@ -85,7 +88,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .jpick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 .jcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;border-radius:12px;border:2px solid var(--line);background:#1e2b25;color:var(--birch);font:inherit;cursor:pointer;text-align:center}
 .jcard:hover,.jcard[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px #c9a24a55}.jcard b{font-family:Grenze,serif;font-size:22px;color:var(--gold)}.jcard span{font-size:15px;line-height:1.3}
-.jrow{display:flex;flex-wrap:wrap;gap:6px 16px}.jb{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:999px;background:#1e2b25;color:var(--birch);font-family:Grenze,serif;font-weight:700;font-size:15px}
+.jrow{display:flex;flex-wrap:wrap;gap:6px 16px}.jrow>span{display:inline-flex;align-items:center;gap:6px}.jb{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:999px;background:#1e2b25;color:var(--birch);font-family:Grenze,serif;font-weight:700;font-size:15px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
 .fc{background:#1e2b25;color:var(--birch);border-radius:10px;padding:10px;border:2px solid #0b0e0d}
 .fh{font-family:Grenze,serif;font-weight:700;font-size:18px;color:var(--gold);display:flex;gap:6px;align-items:center}
@@ -130,7 +133,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 <header><div class="ttl"><svg class="emb" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="29" fill="#6a5139" stroke="#2a1f16" stroke-width="3"/><path d="M-27 -9H27M-27 9H27" stroke="#43331f" stroke-width="2"/><path d="M0 -29V29M-29 0H29" stroke="#9a2f27" stroke-width="7"/><circle r="27" fill="none" stroke="#c9a24a" stroke-width="3"/><circle r="8" fill="#c9a24a" stroke="#2a1f16" stroke-width="2.5"/><g fill="#efe6d2"><circle cx="0" cy="-23" r="1.8"/><circle cx="0" cy="23" r="1.8"/><circle cx="-23" cy="0" r="1.8"/><circle cx="23" cy="0" r="1.8"/></g></svg><div><h1>Ironclad</h1><p id="sub">Secret orders, bluffing armies, deals nobody has to keep</p></div></div>
 <div class="hctl"><button id="mus" aria-pressed="true">Music</button><button id="sfx" aria-pressed="true">Sound</button></div>
 </header>
-<main><div id="mw"><img id="mapimg" alt=""><svg id="deco" class="mapl lay" aria-hidden="true"></svg><svg id="map" class="mapl" viewBox="-440 -440 880 880" role="img" aria-label="Game map"></svg><svg id="fx" class="mapl lay" aria-hidden="true"></svg><div id="ov" hidden></div><div id="ban" aria-live="polite"></div></div><section id="panel"></section></main>
+<main id="main"><aside id="side"></aside><div id="mw"><img id="mapimg" alt=""><svg id="deco" class="mapl lay" aria-hidden="true"></svg><svg id="fx" class="mapl lay" aria-hidden="true"></svg><svg id="map" class="mapl" viewBox="-440 -440 880 880" role="img" aria-label="Game map"></svg><div id="ov" hidden></div><div id="ban" aria-live="polite"></div></div><section id="panel"></section></main>
 <script>
 {
 const COLORS=['#a8322a','#2f5f8e','#3f7048','#c08a28','#74508a','#3c8a8a'];
@@ -434,23 +437,23 @@ let prevS=null,staging=false,slideK='';
 function mapSVG(view){
  const P=S.players,slide=slideK&&prevS&&slideK===S.gid+S.round;
  let h='<defs>'+P.map((p,i)=>`<marker id="a${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${p.color}" stroke="#1a130d" stroke-width="1.2"/></marker><radialGradient id="t${i}"><stop offset=".3" stop-color="${p.color}" stop-opacity=".6"/><stop offset="1" stop-color="${p.color}" stop-opacity="0"/></radialGradient>`).join('')+'</defs>';
- let terr='',shapes='',over='',fxl='';
+ let terr='',shapes='',over='',fxl='',icn='',lab='';
  R.forEach((r,i)=>{const o=S.own[i],c=capOf(i),fill=o===null?'#8a7457':P[o].color;
   if(o!==null&&c<0)terr+=`<circle cx="${r.x}" cy="${r.y}" r="84" fill="url(#t${o})"/>`;
   if(i===CR)fxl+=`<circle class="crownglow" cx="${r.x}" cy="${r.y}" r="74" fill="url(#cg)"/>`;
   if(c>=0){const col=P[c].color;
    shapes+=`<g transform="translate(${r.x} ${r.y})"><path d="M-52 -2 L0 -44 L52 -2 L52 40 L-52 40Z" fill="${col}" stroke="#1f1710" stroke-width="5" stroke-linejoin="round"/><path d="M-46 12H46M-46 26H46" stroke="#0005" stroke-width="2"/><path d="M-11 40V20a11 11 0 0 1 22 0V40Z" fill="#1f1710"/><path d="M-50 -2 L0 -44 L50 -2" fill="none" stroke="#3b2c1c" stroke-width="9" stroke-linecap="round"/><path d="M-8 -40 L-16 -56 M8 -40 L16 -56" stroke="#3b2c1c" stroke-width="6" stroke-linecap="round"/></g>`;
    const fx=r.x>60?-1:1;fxl+=`<g transform="translate(${r.x+40*fx} ${r.y-4}) scale(${fx} 1)"><path d="M0 0V-60" stroke="#2a1f16" stroke-width="4" stroke-linecap="round"/><g class="flag" style="animation-delay:${-i*.3}s"><path d="M2 -60H42L34 -48L42 -36H2Z" fill="${col}" stroke="#1a130d" stroke-width="2" stroke-linejoin="round"/>${sig(c,19,-48,.62,'#efe6d2')}</g></g>`;
-   if(P[c].jarl&&JARLS[P[c].jarl])over+=`<g transform="translate(${r.x-46*fx} ${r.y-40})"><circle r="20" fill="#1e2b25" stroke="${col}" stroke-width="3.5"/><g transform="scale(1.25)">${jg(P[c].jarl,'#e2b84f',2.2)}</g></g>`;
+   if(P[c].jarl&&JARLS[P[c].jarl])icn+=`<g transform="translate(${r.x-46*fx} ${r.y-40})"><circle r="20" fill="#1e2b25" stroke="${col}" stroke-width="3.5"/><g transform="scale(1.25)">${jg(P[c].jarl,'#e2b84f',2.2)}</g></g>`;
    [-21,21].forEach((dx,k)=>{fxl+=`<g transform="translate(${r.x+dx} ${r.y+22})"><rect x="-1.5" y="0" width="3" height="12" fill="#3b2c1c"/><path class="flame" style="animation-delay:${-(i+k)*.07}s" d="M0 1c-5-4-4-9 0-14c4 5 5 10 0 14z" fill="#ffb347" stroke="#e0602a" stroke-width="1"/></g>`})}
   else{shapes+=`<g transform="translate(${r.x} ${r.y})"><circle r="40" fill="${fill}"/><path d="M-14 -38 V38 M14 -38 V38" stroke="#0005" stroke-width="2"/><circle r="40" fill="none" stroke="${r.lm?'#8fb6cc':r.s?'#c9a24a':'#4a4038'}" stroke-width="7"/>${[0,60,120,180,240,300].map(a=>{const[x,y]=pt(40,a);return`<circle cx="${x}" cy="${y}" r="2.6" fill="#d8d2c4"/>`}).join('')}</g>`;
-   if(i===CR)over+=`<g transform="translate(${r.x} ${r.y-60})"><path d="M-22 10V-8L-11 2L0 -14L11 2L22 -8V10Z" fill="#e2b84f" stroke="#3b2c1c" stroke-width="2.5" stroke-linejoin="round"/><path d="M-22 4H22" stroke="#9a2f27" stroke-width="3"/><circle cy="-15" r="3" fill="#e2b84f" stroke="#3b2c1c" stroke-width="1.5"/></g>`;
+   if(i===CR)icn+=`<g transform="translate(${r.x} ${r.y-60})"><path d="M-22 10V-8L-11 2L0 -14L11 2L22 -8V10Z" fill="#e2b84f" stroke="#3b2c1c" stroke-width="2.5" stroke-linejoin="round"/><path d="M-22 4H22" stroke="#9a2f27" stroke-width="3"/><circle cy="-15" r="3" fill="#e2b84f" stroke="#3b2c1c" stroke-width="1.5"/></g>`;
    else if(r.s&&!r.lm)fxl+=`<g transform="translate(${r.x} ${r.y-58})"><path d="M-12 16V-6H-15V-16H-9V-11H-3V-16H3V-11H9V-16H15V-6H12V16Z" fill="#aaa391" stroke="#2a1f16" stroke-width="2.5" stroke-linejoin="round"/><path d="M-4 16V9a4 4 0 0 1 8 0V16Z" fill="#2a1f16"/><path d="M-12 -6H12" stroke="#c9a24a" stroke-width="2"/>${o!==null?`<path d="M0 -16V-32" stroke="#2a1f16" stroke-width="2"/><path class="flag" d="M1 -32H15L11 -27L15 -22H1Z" fill="${P[o].color}" stroke="#1a130d" stroke-width="1.2"/>`:''}</g>`}
-  if(r.lm)over+=`<g transform="translate(${r.x} ${r.y-56})"><circle r="15" fill="#1a2a30" stroke="#8fb6cc" stroke-width="2.5"/><g transform="scale(.95)">${icG(r.lm,'#bfe0f0',2.2)}</g></g>`;
+  if(r.lm)icn+=`<g transform="translate(${r.x} ${r.y-56})"><circle r="15" fill="#1a2a30" stroke="#8fb6cc" stroke-width="2.5"/><g transform="scale(.95)">${icG(r.lm,'#bfe0f0',2.2)}</g></g>`;
   if(c>=0&&siegeBy(c)>=0)over+=`<text x="${r.x}" y="${r.y+84}" text-anchor="middle" fill="#ff8a78" stroke="#1a130d" stroke-width="4" paint-order="stroke" font-family="Grenze,serif" font-weight="700" font-size="16">besieged by ${esc(P[siegeBy(c)].name)}</text>`;
   if(slide&&prevS.own[i]!==o&&o!==null&&c<0)over+=`<circle class="cap" cx="${r.x}" cy="${r.y}" r="44" fill="none" stroke="${P[o].color}" stroke-width="7"/>`;
   const label=c>=0?(P[c].name?P[c].name+"'s Hall":'Open Hall'):r.n;
-  over+=`<text x="${r.x}" y="${r.y+64}" text-anchor="middle" fill="#f1e8d4" stroke="#1a130d" stroke-width="4" paint-order="stroke" font-family="Grenze,serif" font-weight="700" font-size="${VB>500?21:18}">${esc(label)}</text>`;
+  {const fz=VB>500?21:18,lw=Math.round(label.length*fz*.5+18);lab+=`<rect x="${r.x-lw/2}" y="${r.y+64-fz+1}" width="${lw}" height="${fz+8}" rx="${(fz+8)/2}" fill="#1a130d" fill-opacity=".6"/>`+`<text x="${r.x}" y="${r.y+64}" text-anchor="middle" fill="#f1e8d4" stroke="#1a130d" stroke-width="4" paint-order="stroke" font-family="Grenze,serif" font-weight="700" font-size="${VB>500?21:18}">${esc(label)}</text>`;}
   S.stacks.filter(s=>s.r===i).forEach((s,k,arr)=>{const y=r.y+(c>=0?6:0)-(arr.length-1)*15+k*30;
    const tw=me>=0&&(R.some((q,j)=>q.lm==='tower'&&S.own[j]===me&&(j===i||ADJ[j].includes(i)))||(J(me,'seer')&&S.stacks.some(x=>x.o===me&&(x.r===i||ADJ[x.r].includes(i)))));
    const n=s.chips.length,gap=n>6?15:21,w=(n-1)*gap+30,x0=r.x-w/2;
@@ -470,7 +473,7 @@ function mapSVG(view){
   taps+=`<circle class="actring" cx="${ar.x}" cy="${ar.y}" r="52" fill="none" stroke="#ffd76a" stroke-width="5"/>`;
   if(o.t!=='trib')opts.forEach(r=>{const q=R[r],on=(o.t==='move'||sup)&&o.to===r;
    taps+=`<g class="tgt${on?' on':''}" data-tap="${r}" role="button" aria-label="${(sup?'Support at ':'Move to ')+esc(rn(r))}"><circle cx="${q.x}" cy="${q.y}" r="58" fill="#ffd76a" fill-opacity="${on?.28:.1}" stroke="${sup?'#9fd0ff':'#ffd76a'}" stroke-width="${on?7:4}" ${on?'':'stroke-dasharray="10 7"'}/></g>`})}
- return {s:stat,d:h+over,f:fxl+taps}}
+ return {s:stat+icn,d:h+over+lab+taps,f:fxl}}
 let tapOn=false,actId=null;
 $('mw').addEventListener('click',e=>{const g=e.target.closest('[data-tap]');if(!g||!tapOn)return;const s=S.stacks.find(x=>x.id===actId&&x.o===me);if(!s)return;const r=+g.dataset.tap;
  if(s.ord.t!=='move'&&s.ord.t!=='sup')s.ord={t:'move',to:r};else s.ord.to=r;AU.sfx('tick');render()});
@@ -642,7 +645,10 @@ function recap(rank){const P=S.players,H=(S.history||[]).filter(h=>h.sc);const a
  if(H.length)best(i=>Math.max(...H.map((h,k)=>h.sc[i]-(k?H[k-1].sc[i]:0))),'Best round','crown','points');
  const pod=[rank[1],rank[0],rank[2]].filter(i=>i!=null);
  return `<div class="pod">${pod.map(i=>{const pl=rank.indexOf(i);return `<div>${sigS(i,pl?28:40)}<span>${esc(P[i].name)}</span><span class="blk" style="background:${P[i].color};height:${[96,64,44][pl]}px">${pl+1}</span></div>`}).join('')}</div><div class="awards" style="margin-bottom:12px">${aw.join('')}</div>`}
-function render(){
+/* wide desktop: info cards (bag, Jarls, scores, rules, history) go in a column left of the map so the right panel is only your actions */
+const wide=matchMedia('(min-width:1200px)');wide.addEventListener('change',()=>render());
+function render(){render0();const sd=$('side');sd.textContent='';if(wide.matches&&!document.body.classList.contains('table'))$('panel').querySelectorAll('.aside').forEach(el=>sd.appendChild(el));$('main').classList.toggle('three',!!sd.childElementCount)}
+function render0(){
  const P=$('panel'),E=err?`<div class="card" style="border-color:var(--blood)">${esc(err)}</div>`:'';
  if(!db){drawMap(null);P.innerHTML=E+`<div class="card"><h2>Connecting…</h2>${wait('Connecting to the game server…')}</div>`;return}
  if(!ROOM){lobbyMap([]);onPhase();$('sub').textContent='Online · 3–6 players · 8 rounds';
@@ -654,7 +660,7 @@ function render(){
   $('wt').onclick=async()=>{const c=$('code').value.trim().toUpperCase();if(!c){err='Enter the room code to watch.';return render()}
    const r=await db.doc('rooms/'+c).get().catch(()=>null);if(!r?.exists){err='No room with code '+c+'.';return render()}err='';connect(c,true)};return}
  document.body.classList.toggle('table',watching);
- const top=`<div class="row" style="justify-content:space-between"><span class="muted">Room <b>${ROOM}</b>${watching?' · watching':''}${host()?' · you are host':''}</span><button id="lv">Leave</button></div>`;
+ const top=`<div class="row aside" style="justify-content:space-between"><span class="muted">Room <b>${ROOM}</b>${watching?' · watching':''}${host()?' · you are host':''}</span><button id="lv">Leave</button></div>`;
  if(lobby.phase!=='game'||!S){lobbyMap(lobby.seats,lobby.seed);onPhase();$('sub').textContent='Room '+ROOM+' · waiting in the lobby';
   const n=lobby.seats.length;
   P.innerHTML=top+E+`<div class="card"><p>Room code</p><h2 class="big">${ROOM}</h2><p class="muted">Open this page in another window or on another device and join with this code.</p></div>
@@ -687,11 +693,11 @@ ${S.basic?'':`<p><b>Jarls:</b> at the start everyone picks one of two leaders, e
 <p><b>Scoring:</b> 1 point per Stronghold each round, and The Crown in the center scores 2; round 8 counts double.${S.basic?'':' Secret objective +5 at the end.'} Ties for first: more Strongholds, then more attacks won.</p></div></details></div>`;
  if(S.phase==='jarl'){const p=S.players[me],pick=jarlSent(),w=S.players.filter(q=>!jarlSub(q.tab)).map(q=>esc(q.name));
   P.innerHTML=top+E+coach('jarl')+(p&&!pick?`<div class="card"><h2>Choose your Jarl</h2><p class="muted">One power for the whole game. Everyone sees it.</p><div class="jpick">${p.offer.map(k=>`<button class="jcard" data-jarl="${k}">${jic(k,64)}<b>${JARLS[k][0]}</b><span>${JARLS[k][1]}</span></button>`).join('')}</div></div>`
-   :`<div class="card"><h2>${p?'Jarl chosen':'Jarls being chosen'}</h2>${p?`<div class="jpick" style="grid-template-columns:1fr"><div class="jcard" aria-pressed="true">${jic(pick,64)}<b>${JARLS[pick][0]}</b><span>${JARLS[pick][1]}</span></div></div>`:''}<p>Waiting for: <b>${w.join(', ')||'everyone is in'}</b></p>${host()&&w.length?`<button id="jskip">Pick for ${w.length===1?w[0]:'them'}</button>`:''}</div>`)+rules;
+   :`<div class="card"><h2>${p?'Jarl chosen':'Jarls being chosen'}</h2>${p?`<div class="jpick" style="grid-template-columns:1fr"><div class="jcard" aria-pressed="true">${jic(pick,64)}<b>${JARLS[pick][0]}</b><span>${JARLS[pick][1]}</span></div></div>`:''}<p>Waiting for: <b>${w.join(', ')||'everyone is in'}</b></p>${host()&&w.length?`<button id="jskip">Pick for ${w.length===1?w[0]:'them'}</button>`:''}</div>`)+`<div class="aside">${rules}</div>`;
   P.querySelectorAll('[data-jarl]').forEach(el=>el.onclick=()=>{AU.sfx('seal');const k=el.dataset.jarl;ss('ic-jarl',S.gid+':'+k);db.doc(`rooms/${ROOM}/orders/${TAB}`).set({gid:S.gid,round:0,jarl:k}).catch(e=>{err='Could not pick: '+e.message;render()});render()});
   if($('jskip'))$('jskip').onclick=()=>maybeJarl(true)}
  const dk=S.gid+S.round,freshD=drawK!==dk;if(S.phase==='orders')drawK=dk;
- const extras=pop=>`${S.round>1&&S.players.some(p=>p.drew)?drawCard(pop):''}${jarlsCard()}<div class="card">${scores()}</div>${rules}`;
+ const extras=pop=>`<div class="aside">${S.round>1&&S.players.some(p=>p.drew)?drawCard(pop):''}${jarlsCard()}<div class="card">${scores()}</div>${rules}</div>`;
  if(S.phase==='orders'&&freshD&&S.round>1&&me>=0)(S.players[me]?.pend||[]).forEach((c,j)=>AU.sfx('chip',.6+j*.12));
  if(S.phase==='orders'&&(me<0||lockedIn(S.players[me]))){const w=S.players.filter(p=>!lockedIn(p)&&!skipped(p.tab)).map(p=>esc(p.name));
   P.innerHTML=top+E+`<div class="card"><h2>${me<0?'Orders being written':'Orders locked in'}</h2>${me>=0?`<svg class="${sealK===S.gid+S.round?'':'stamp'}" viewBox="-44 -44 88 88" aria-hidden="true" style="width:84px;height:84px;display:block;margin:4px auto 0"><path d="M0-40C10-42 14-34 22-33S38-30 37-20 42-6 40 2 38 16 33 22 28 38 18 38 6 42-2 40-16 41-22 35-36 30-37 20-42 6-40-2-37-16-32-24-24-36-14-37-8-39 0-40Z" fill="#8f231c"/><circle r="26" fill="none" stroke="#c2463b" stroke-width="3"/>${sig(me,0,0,1.6,'#e3a49a')}</svg>`:''}<p>Waiting for: <b>${w.join(', ')||'everyone is in'}</b></p>${host()&&w.length&&me>=0?`<button id="skipb">Skip ${w.length===1?w[0]:'them'} this round</button>${wait('Their armies will hold.')}`:''}${me<0&&!watching?wait("You're not seated in this game. If you're rejoining, the host's window has to be open to let you back in."):''}</div>`;
@@ -705,8 +711,7 @@ ${S.basic?'':`<p><b>Jarls:</b> at the start everyone picks one of two leaders, e
    const who=o.t==='sup'||o.t==='trib'?`<div class="pick" role="group" aria-label="${o.t==='sup'?'Support':'Pay'} which player">${S.players.map((q,i)=>o.t==='trib'&&i===me?'':`<button data-ofor="${s.id}:${i}" aria-pressed="${o.for===i}" style="color:${q.color}"><svg viewBox="-12 -12 24 24" width="18" height="18" aria-hidden="true">${sig(i,0,0,1,q.color)}</svg>${esc(q.name)}</button>`).join('')}</div>`:'';
    const canMus=s.r!==p.cap&&(!R[s.r].s||J(me,'quart'))&&!mine.some(x=>x!==s&&x.ord.t==='mus');
    const OB=[['hold','hold','Hold','Stay and defend'],['move','move','Move','Move to a neighbor'],['sup','sup','Support','Add strength to a fight next door'],...(canMus?[['mus','mus','Muster','+2 chips, but defend at half strength']]:[]),...(s.chips.length<=TRIB_MAX||J(me,'gold')?[['trib','trib','Tribute','Give these chips to another player']]:[])];
-   return `<div class="card army${s.id===actId?' act':''}" data-army="${s.id}"><div class="row" style="justify-content:space-between"><b>${rn(s.r)}</b><span class="tag" title="Strength">${ico('str',15)} ${sum(s)}</span></div><div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}</div>
-   <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}" title="Split the picked chips into a new army">${ico('split',16)} Split</button>`:''}${twins.length?`<button data-merge="${s.id}" title="Merge your armies here">${ico('merge',16)} Merge</button>`:''}</div>
+   return `<div class="card army${s.id===actId?' act':''}" data-army="${s.id}"><div class="row" style="justify-content:space-between"><b>${rn(s.r)}</b><span class="tag" title="Strength">${ico('str',15)} ${sum(s)}</span></div><div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}<span class="row" style="margin-left:auto;gap:6px">${s.chips.length>1?`<button data-dosplit="${s.id}" title="Split the picked chips into a new army">${ico('split',16)} Split</button>`:''}${twins.length?`<button data-merge="${s.id}" title="Merge your armies here">${ico('merge',16)} Merge</button>`:''}</span></div>
    <div class="ords" role="group" aria-label="Order">${OB.map(([v,ic,l,t])=>`<button data-ot="${s.id}:${v}" aria-pressed="${o.t===v}" title="${t}"><span class="oi">${ico(ic,24)}</span>${l}</button>`).join('')}</div>${tgt}${who}</div>`}).join('')+
   `<button class="go" id="lock">Lock in orders</button>`+extras(freshD);
   if(coach('orders'))P.insertAdjacentHTML('afterbegin',coach('orders'));
@@ -731,9 +736,9 @@ ${S.basic?'':`<p><b>Jarls:</b> at the start everyone picks one of two leaders, e
    ss('ic-seal',JSON.stringify({gid:S.gid,round:S.round,plain,salt}));
    sha(plain+salt).then(hash=>db.doc(`rooms/${ROOM}/orders/${TAB}`).set({gid:S.gid,round:S.round,hash})).catch(e=>{err='Could not lock in: '+e.message;render()})}}
  else if(S.phase==='reveal')P.innerHTML=top+E+`<div class="card"><h2>Reveal</h2><p class="muted">Solid arrows move, dashed arrows support.</p>${coach('reveal')}${(S.sealLog||[]).map(l=>`<p><b>${esc(l)}</b></p>`).join('')}${S.stacks.filter(s=>s.ord.t!=='hold').map(s=>`<p>${pname(s.o)} ${ordText(s)}</p>`).join('')||'<p>Everyone holds.</p>'}${hb('Resolve fights')}</div>`;
- else if(S.phase==='results')P.innerHTML=top+E+`<div class="card"><h2>Results</h2>${hb('Next round')}</div>${coach('results')}${roundCard()}<div class="card">${scores()}</div>${hist()}`;
+ else if(S.phase==='results')P.innerHTML=top+E+`<div class="card"><h2>Results</h2>${hb('Next round')}</div>${coach('results')}${roundCard()}<div class="aside"><div class="card">${scores()}</div>${hist()}</div>`;
  else if(S.phase==='end'){const rank=rankAll(),tn=tieNote(rank);
-  P.innerHTML=top+E+`<div class="card"><p>Winner</p><h2 class="big">${pname(rank[0])}</h2>${tn?`<p class="muted">${tn}</p>`:''}${recap(rank)}${hb('Back to lobby')}</div>${chart()}${roundCard()}<div class="card"><table><tr><th>Player</th><th>Objective</th><th>Points</th></tr>${rank.map(i=>`<tr><td>${pname(i)}</td><td>${S.players[i].obj?objText(S.players[i])+' '+(objDone(S.players[i],i)?ico('check'):ico('cross')):'—'}</td><td>${S.players[i].score}</td></tr>`).join('')}</table></div>${hist()}`}
+  P.innerHTML=top+E+`<div class="card"><p>Winner</p><h2 class="big">${pname(rank[0])}</h2>${tn?`<p class="muted">${tn}</p>`:''}${recap(rank)}${hb('Back to lobby')}</div>${chart()}${roundCard()}<div class="card"><table><tr><th>Player</th><th>Objective</th><th>Points</th></tr>${rank.map(i=>`<tr><td>${pname(i)}</td><td>${S.players[i].obj?objText(S.players[i])+' '+(objDone(S.players[i],i)?ico('check'):ico('cross')):'—'}</td><td>${S.players[i].score}</td></tr>`).join('')}</table></div><div class="aside">${hist()}</div>`}
  if($('lv'))$('lv').onclick=leave;
  P.querySelectorAll('[data-leg]').forEach(el=>el.onclick=()=>{legOn=!legOn;AU.sfx('tick');render()});
  P.querySelectorAll('[data-coach]').forEach(el=>el.onclick=()=>{try{localStorage.setItem('ic-coach','off')}catch{}AU.sfx('tick');render()});
