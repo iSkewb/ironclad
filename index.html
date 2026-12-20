@@ -86,6 +86,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .jcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;border-radius:12px;border:2px solid var(--line);background:#1e2b25;color:var(--birch);font:inherit;cursor:pointer;text-align:center}
 .jcard:hover,.jcard[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px #c9a24a55}.jcard b{font-family:Grenze,serif;font-size:22px;color:var(--gold)}.jcard span{font-size:15px;line-height:1.3}
 .jrow{display:flex;flex-wrap:wrap;gap:6px 16px}.jb{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:999px;background:#1e2b25;color:var(--birch);font-family:Grenze,serif;font-weight:700;font-size:15px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.fc{background:#1e2b25;color:var(--birch);border-radius:10px;padding:10px;border:2px solid #0b0e0d}
+.fh{font-family:Grenze,serif;font-weight:700;font-size:18px;color:var(--gold);display:flex;gap:6px;align-items:center}
+.fs{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:6px;align-items:center;padding:4px 6px;border-radius:8px;margin-top:4px;opacity:.7}
+.fs.win{opacity:1;background:#2c3a2f;box-shadow:inset 0 0 0 2px var(--gold)}.fs b{font-family:Grenze,serif;font-size:22px;text-align:right}
+.tks.sm{gap:3px}.tks.sm .tk{width:26px;height:26px;font-size:15px;border-width:2px;box-shadow:0 2px 0 #0006}.tks.sm .plus{font-size:14px;opacity:.85;align-self:center}
+.fo{margin-top:6px;font-family:Grenze,serif;font-weight:700;text-align:center;color:var(--gold)}
+.gain{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gp{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;background:#1e2b25;color:var(--birch);font-family:Grenze,serif;font-weight:700}.gp b{font-size:24px;color:var(--gold)}
+.evs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ev{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#1e2b25;color:var(--birch);font-size:15px}
+.coach{border:2px solid var(--gold);background:light-dark(#fbf3df,#232b26)}.coach ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}.coach li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center}.coach li i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a130d}
+.pod{display:flex;align-items:end;justify-content:center;gap:10px;margin:10px 0}.pod div{display:grid;justify-items:center;gap:4px;font-family:Grenze,serif;font-weight:700}.pod .blk{width:84px;border-radius:8px 8px 0 0;display:grid;place-items:center;color:#fff;font-size:26px;border:2px solid #1a130d}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}.aw{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:#1e2b25;color:var(--birch);font-size:15px}.aw b{display:block;font-family:Grenze,serif;color:var(--gold);font-size:17px}
 .army.act{box-shadow:0 0 0 3px var(--gold),0 2px 0 #0003}
 #map .tgt{cursor:pointer}#map .tgt circle{animation:tglow 1.1s ease-in-out infinite alternate}#map .tgt.on circle{animation:none}#map .tgt:hover circle{fill-opacity:.3}
 @keyframes tglow{from{stroke-opacity:.45}to{stroke-opacity:1}}
@@ -93,7 +105,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .legb{min-height:36px;width:36px;padding:0;border-radius:50%;font-size:18px}.legb[aria-pressed=true]{background:linear-gradient(#ad3a30,#7a231d)}
 .legend{display:grid;gap:4px;margin-top:10px;padding:10px;border-radius:8px;background:#1e2b25;color:var(--birch);font-size:15px}.legend div{display:grid;grid-template-columns:2.6em 1fr;gap:8px;align-items:baseline}.legend b{color:var(--gold);text-align:center;font-family:Grenze,serif}
 .ords{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin-top:10px}
-.ords button{display:grid;justify-items:center;gap:0;padding:6px 4px;font-size:14px;line-height:1.1;background:linear-gradient(#5a4632,#3b2c1c)}.oi{font-size:22px;line-height:1.2}
+.ords button{display:grid;justify-items:center;gap:0;padding:6px 4px;font-size:14px;line-height:1.1;background:linear-gradient(#5a4632,#3b2c1c)}.oi{line-height:1;display:block;margin-bottom:2px}.ic{vertical-align:-3px;flex:none}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pick button{background:light-dark(#efe3c6,#2b2a22);color:var(--ink);box-shadow:none;border:2px solid var(--line);display:inline-flex;align-items:center;gap:4px;font-size:15px}
 .ords button[aria-pressed=true],.pick button[aria-pressed=true]{background:linear-gradient(#ad3a30,#7a231d);color:#fff;border-color:#2a1f16;box-shadow:0 0 0 2px var(--gold)}
 .pick button[aria-pressed=true] svg *{stroke:#fff}.pick button[aria-pressed=true] svg [fill]:not([fill=none]){fill:#fff}
@@ -318,11 +330,11 @@ function legalMoves(s){const ok=r=>{const c=capOf(r);return c<0||c===s.o},a=ADJ[
  if(J(s.o,'raid'))ADJ[s.r].forEach(m=>{if(capOf(m)>=0||S.stacks.some(x=>x.r===m&&x.o!==s.o&&x.chips.length))return;ADJ[m].forEach(r=>{if(r!==s.r&&ok(r)&&!a.includes(r))a.push(r)})});return a}
 
 function resolve(){
- const log=[],done=new Set(),mu=new Set();
+ const log=[],done=new Set(),mu=new Set(),sc0=S.players.map(p=>p.score),own0=[...S.own];S.ev=[];
  for(const s of [...S.stacks].sort((a,b)=>a.id-b.id))if(s.ord.t==='mus'){if(mu.has(s.o)||s.r===S.players[s.o].cap||(R[s.r].s&&!J(s.o,'quart')))s.ord={t:'hold'};else mu.add(s.o)}
  for(const s of [...S.stacks])if(s.ord.t==='trib'){const to=s.ord.for;if(to==null||to===s.o||!S.players[to]||!s.chips.length||(s.chips.length>TRIB_MAX&&!J(s.o,'gold'))){s.ord={t:'hold'};continue}
   const cap=S.players[to].cap,n=s.chips.length,h={id:S.nid++,o:to,r:cap,chips:[],ord:{t:'hold'}};S.stacks.push(h); // a gift is its own army that holds this round
-  h.chips.push(...s.chips.map(c=>({v:c.v,u:false})));s.chips=[];s.ord={t:'hold'};const bn=J(s.o,'gold')?drawN(1):[];h.chips.push(...bn);log.push(`<b>Tribute:</b> ${pname(s.o)} sends ${pname(to)} ${n} chip${n===1?'':'s'} from ${rn(s.r)}${bn.length?', plus 1 bonus chip (Ring-giver)':''}.`)}
+  h.chips.push(...s.chips.map(c=>({v:c.v,u:false})));s.chips=[];s.ord={t:'hold'};const bn=J(s.o,'gold')?drawN(1):[];h.chips.push(...bn);S.ev.push({k:'trib',o:s.o,to,n:n+bn.length});log.push(`<b>Tribute:</b> ${pname(s.o)} sends ${pname(to)} ${n} chip${n===1?'':'s'} from ${rn(s.r)}${bn.length?', plus 1 bonus chip (Ring-giver)':''}.`)}
  S.stacks=S.stacks.filter(s=>s.chips.length);
  for(const a of S.stacks)for(const b of S.stacks){if(a.o===b.o||done.has(a.id)||a.ord.t!=='move'||b.ord.t!=='move'||a.ord.to!==b.r||b.ord.to!==a.r)continue;
   done.add(a.id);done.add(b.id);const x=sum(a)+(J(a.o,'bers')?1:0),y=sum(b)+(J(b.o,'bers')?1:0),ia=J(a.o,'iron'),ib=J(b.o,'iron'),lose=x>y?[b]:y>x?[a]:ia&&!ib?[b]:ib&&!ia?[a]:[a,b];
@@ -360,12 +372,12 @@ function resolve(){
  const from=new Map(movers.map(m=>[m.id,m.r])),start=new Map(st.map(s=>[s.id,s.r]));
  for(const m of movers)if(res.get(m.ord.to).W===m.o)m.r=m.ord.to;
  const retreat=s=>{const ok=ADJ[s.r].find(r=>S.own[r]===s.o&&!st.some(x=>x.r===r&&x.o!==s.o&&x.chips.length));
-  if(ok===undefined){log.push(`${pname(s.o)}'s army at ${rn(s.r)} has nowhere to retreat and is destroyed.`);s.chips.forEach(c=>S.disc.push(c.v));s.chips=[];return}
+  if(ok===undefined){S.ev.push({k:'dead',o:s.o,r:s.r});log.push(`${pname(s.o)}'s army at ${rn(s.r)} has nowhere to retreat and is destroyed.`);s.chips.forEach(c=>S.disc.push(c.v));s.chips=[];return}
   log.push(`${pname(s.o)} retreats from ${rn(s.r)} to ${rn(ok)}.`);s.r=ok};
  for(const[T,{F,W,D}]of res)if(W!==null&&D!==null&&W!==D)F.get(D).st.filter(s=>!from.has(s.id)&&s.r===T).forEach(retreat);
  for(const m of movers)if(m.r===from.get(m.id)&&st.some(x=>x.r===m.r&&x.o!==m.o&&x.chips.length))retreat(m);
  S.stacks=st.filter(s=>s.chips.length);
- for(const s of [...S.stacks].sort((a,b)=>S.players[a.o].score-S.players[b.o].score||a.o-b.o))if(s.ord.t==='mus'&&s.r===start.get(s.id)&&s.r!==S.players[s.o].cap){const g=drawN(2);s.chips.push(...g);log.push(g.length?`${pname(s.o)} mustered ${g.length} chip${g.length>1?'s':''} at ${rn(s.r)}.`:`${pname(s.o)} tried to muster, but the bag is empty.`)}
+ for(const s of [...S.stacks].sort((a,b)=>S.players[a.o].score-S.players[b.o].score||a.o-b.o))if(s.ord.t==='mus'&&s.r===start.get(s.id)&&s.r!==S.players[s.o].cap){const g=drawN(2);s.chips.push(...g);if(g.length)S.ev.push({k:'mus',o:s.o,r:s.r,n:g.length});log.push(g.length?`${pname(s.o)} mustered ${g.length} chip${g.length>1?'s':''} at ${rn(s.r)}.`:`${pname(s.o)} tried to muster, but the bag is empty.`)}
  for(const s of st)if(s.ord.t==='mus'&&s.chips.length&&s.r!==start.get(s.id))log.push(`${pname(s.o)}'s muster at ${rn(start.get(s.id))} failed: driven out.`);
  R.forEach((r,i)=>{if(capOf(i)>=0)return;const os=new Set(S.stacks.filter(s=>s.r===i).map(s=>s.o));if(os.size===1)S.own[i]=[...os][0]});
  const mult=S.round===ROUNDS?2:1;
@@ -376,7 +388,8 @@ function resolve(){
  if(!log.some(l=>l.includes('vs')))log.unshift('No fights this round.');
  if(S.round===ROUNDS){S.players.forEach((p,i)=>{if(objDone(p,i)){p.score+=OBJ_V;log.push(`${pname(i)} completed their objective (${objText(p)}): +${OBJ_V}.`)}});S.phase='end'}
  else S.phase='results';
- S.log=log;S.history=(S.history||[]).concat({round:S.round,log});S.stacks.forEach(s=>s.ord={t:'hold'});commit()}
+ S.gain=S.players.map((p,i)=>p.score-sc0[i]);S.took=S.own.map((o,i)=>o!==null&&o!==own0[i]?{r:i,o}:null).filter(Boolean);
+ S.log=log;S.history=(S.history||[]).concat({round:S.round,log,sc:S.players.map(p=>p.score)});S.stacks.forEach(s=>s.ord={t:'hold'});commit()}
 
 /* the map: a static background (sea, land, roads, scenery) drawn once per map, and a live layer redrawn on every update */
 function bgSVG(){
@@ -428,7 +441,7 @@ function mapSVG(view){
   else{shapes+=`<g transform="translate(${r.x} ${r.y})"><circle r="40" fill="${fill}"/><path d="M-14 -38 V38 M14 -38 V38" stroke="#0005" stroke-width="2"/><circle r="40" fill="none" stroke="${r.lm?'#8fb6cc':r.s?'#c9a24a':'#4a4038'}" stroke-width="7"/>${[0,60,120,180,240,300].map(a=>{const[x,y]=pt(40,a);return`<circle cx="${x}" cy="${y}" r="2.6" fill="#d8d2c4"/>`}).join('')}</g>`;
    if(i===CR)over+=`<g transform="translate(${r.x} ${r.y-60})"><path d="M-22 10V-8L-11 2L0 -14L11 2L22 -8V10Z" fill="#e2b84f" stroke="#3b2c1c" stroke-width="2.5" stroke-linejoin="round"/><path d="M-22 4H22" stroke="#9a2f27" stroke-width="3"/><circle cy="-15" r="3" fill="#e2b84f" stroke="#3b2c1c" stroke-width="1.5"/></g>`;
    else if(r.s&&!r.lm)over+=`<g transform="translate(${r.x} ${r.y-58})"><path d="M-12 16V-6H-15V-16H-9V-11H-3V-16H3V-11H9V-16H15V-6H12V16Z" fill="#aaa391" stroke="#2a1f16" stroke-width="2.5" stroke-linejoin="round"/><path d="M-4 16V9a4 4 0 0 1 8 0V16Z" fill="#2a1f16"/><path d="M-12 -6H12" stroke="#c9a24a" stroke-width="2"/>${o!==null?`<path d="M0 -16V-32" stroke="#2a1f16" stroke-width="2"/><path class="flag" d="M1 -32H15L11 -27L15 -22H1Z" fill="${P[o].color}" stroke="#1a130d" stroke-width="1.2"/>`:''}</g>`}
-  if(r.lm)over+=`<text x="${r.x}" y="${r.y-48}" text-anchor="middle" font-size="22" fill="#8fb6cc" stroke="#1a130d" stroke-width="3" paint-order="stroke">${{forge:'⚒',tower:'◬',stone:'✦'}[r.lm]}</text>`;
+  if(r.lm)over+=`<g transform="translate(${r.x} ${r.y-56})"><circle r="15" fill="#1a2a30" stroke="#8fb6cc" stroke-width="2.5"/><g transform="scale(.95)">${icG(r.lm,'#bfe0f0',2.2)}</g></g>`;
   if(c>=0&&siegeBy(c)>=0)over+=`<text x="${r.x}" y="${r.y+84}" text-anchor="middle" fill="#ff8a78" stroke="#1a130d" stroke-width="4" paint-order="stroke" font-family="Grenze,serif" font-weight="700" font-size="16">besieged by ${esc(P[siegeBy(c)].name)}</text>`;
   if(slide&&prevS.own[i]!==o&&o!==null&&c<0)over+=`<circle class="cap" cx="${r.x}" cy="${r.y}" r="44" fill="none" stroke="${P[o].color}" stroke-width="7"/>`;
   const label=c>=0?(P[c].name?P[c].name+"'s Hall":'Open Hall'):r.n;
@@ -560,18 +573,71 @@ function onPhase(){const pk=S?S.gid+'|'+S.round+'|'+S.phase:ROOM?'lobby':'title'
  else if(ph==='jarl'){banner('Choose your Jarl','One power for the whole game');AU.sfx('horn')}
  else if(ph==='reveal'){banner('Reveal!','Every order at once');AU.sfx('horn2')}}
 const hist=()=>{const h=(S.history||[]).slice(0,-1).reverse();return h.length?`<div class="card"><h2>Earlier rounds</h2>${h.map(x=>`<details><summary>Round ${x.round}</summary><div class="log">${x.log.map(l=>`<p>${l}</p>`).join('')}</div></details>`).join('')}</div>`:''};
+/* one icon set for the whole UI: 24-unit line icons drawn in the current text color */
+const IC={hold:'<path d="M-8-9h16v5c0 7-3 11-8 14-5-3-8-7-8-14z"/>',move:'<path d="M-9 0h16M2-6l6 6-6 6"/>',sup:'<path d="M0-8v16M-8 0h16"/><circle r="10.5" stroke-width="1.4"/>',
+ mus:'<path d="M-6 10V-10M-6-10h12l-3 4 3 4h-12M3 5h6M6 2v6"/>',trib:'<ellipse cy="-5" rx="7" ry="3"/><path d="M-7-5v5c0 2 3 3 7 3s7-1 7-3v-5M-7 0v5c0 2 3 3 7 3s7-1 7-3v-5"/>',
+ split:'<path d="M0 10V2L-7-8M0 2L7-8"/><circle cx="-7" cy="-8" r="1.6"/><circle cx="7" cy="-8" r="1.6"/>',merge:'<path d="M-7-9L0-1 7-9M0-1v11"/>',
+ str:'<path d="M-9-9L6 6M9-9L-6 6M2 9l7-7M-2 9l-7-7"/>',strong:'<path d="M-7 10V-3h-2v-7h4v3h3v-3h4v3h3v-3h4v7h-2v13zM-2 10V5a2 2 0 0 1 4 0v5"/>',
+ obj:'<path d="M0-10l3 6.5 7 .8-5.2 4.8 1.5 7L0 5.5-6.3 9.1l1.5-7L-10-2.7l7-.8z"/>',lock:'<rect x="-7" y="-2" width="14" height="11" rx="2"/><path d="M-4-2v-4a4 4 0 0 1 8 0v4"/>',
+ mtn:'<path d="M-11 9L-3-7l4 6 3-4 7 14z"/>',sea:'<path d="M-10-2c3-3 5-3 7 0s4 3 6 0 4-3 6 0M-10 5c3-3 5-3 7 0s4 3 6 0 4-3 6 0"/>',hidden:'<circle r="8" stroke-dasharray="3 3.3"/>',
+ bag:'<path d="M-4-10h8l-2 4c7 2 10 8 9 13-1 4-6 4-11 4s-10 0-11-4c-1-5 2-11 9-13z"/>',lead:'<path d="M-9 7V-5l4.5 4L0-8l4.5 7L9-5V7z"/>',forge:'<path d="M-8 9L2-1M-1-4l4-5 6 6-5 4z"/><path d="M-10 9h9"/>',
+ siege:'<rect x="-11" y="-4" width="12" height="8" rx="4"/><rect x="-1" y="-4" width="12" height="8" rx="4"/>',down:'<path d="M0-9v17M-6 2l6 6 6-6"/>',
+ tower:'<path d="M-5 10l2-13h6l2 13M-7-3h14M-6-3l6-7 6 7M-4 4h8"/>',stone:'<path d="M-5 10V-5c0-3 2-5 5-5s5 2 5 5v15zM-2.5-4L0-1l2.5-3M0-1v7"/>',
+ hall:'<path d="M-9 10V-1L0-9l9 8v11zM-2 10V4h4v6"/>',check:'<path d="M-8 0l5 5 10-10"/>',cross:'<path d="M-7-7L7 7M7-7L-7 7"/>',reroll:'<path d="M8-3a8 8 0 1 0 0 6M8-10v7H1"/>',
+ crown:'<path d="M-10 7V-6l5 5 5-8 5 8 5-5V7zM-10 3h20"/>',flag:'<path d="M-6 10V-10M-6-10h13l-3 4.5 3 4.5h-13"/>'};
+const icG=(n,c='currentColor',w=2)=>`<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${IC[n]}</g>`;
+const ico=(n,sz=18)=>`<svg class="ic" viewBox="-12 -12 24 24" width="${sz}" height="${sz}" aria-hidden="true">${icG(n)}</svg>`;
 let drawK='';
 const tk=(v,j,pop)=>`<span class="tk${v==null?' dn':''}${pop?' pop':''}"${pop?` style="animation-delay:${.25+j*.12}s"`:''}>${v==null?'?':v}</span>`;
-const TAG={lead:['♛ −1','Points leader draws one fewer'],forge:['⚒ +1','The Forge: one extra chip'],siege:['⛓ −1','Hall besieged: no Hall chip'],short:['bag empty','The bag ran out']};
+const TAG={lead:[ico('lead',15)+' −1','Points leader draws one fewer'],forge:[ico('forge',15)+' +1','The Forge: one extra chip'],siege:[ico('siege',15)+' −1','Hall besieged: no Hall chip'],short:['bag empty','The bag ran out']};
 let legOn=false;
-const LEG={orders:[['🛡','Hold: stay and defend'],['➜','Move: go to a neighbor'],['✚','Support: add strength to a fight next door, for anyone'],['⚑','Muster: +2 chips, but half defense. Not in your Hall or on a Stronghold'],['⛀','Tribute: give an army of up to 3 chips to a player'],['✂ ⧉','Split picked chips off, or merge armies'],['⚔','Army strength'],['♜','Stronghold: scores points, The Crown scores 2'],['★','Your secret objective, +5 at the end'],['🔒','Players locked in'],['⛰','Mountain ridge: no path through'],['⋯','Dotted sea lane: a path between coasts'],['◌','Gold dashed chips are hidden from others']],
- draw:[['👜','Chips left in the bag'],['♛ −1','Points leader draws one fewer'],['⚒ +1','The Forge gives one extra'],['⛓ −1','Besieged Hall: no Hall chip'],['↓','Last place draws first when chips run short']]};
+const LEG={orders:[[ico('hold'),'Hold: stay and defend'],[ico('move'),'Move: go to a neighbor'],[ico('sup'),'Support: add strength to a fight next door, for anyone'],[ico('mus'),'Muster: +2 chips, but half defense. Not in your Hall or on a Stronghold'],[ico('trib'),'Tribute: give an army of up to 3 chips to a player'],[ico('split')+ico('merge'),'Split picked chips off, or merge armies'],[ico('str'),'Army strength'],[ico('strong'),'Stronghold: scores points, The Crown scores 2'],[ico('obj'),'Your secret objective, +5 at the end'],[ico('lock'),'Players locked in'],[ico('mtn'),'Mountain ridge: no path through'],[ico('sea'),'Dotted sea lane: a path between coasts'],[ico('hidden'),'Gold dashed chips are hidden from others']],
+ draw:[[ico('bag'),'Chips left in the bag'],[ico('lead')+' −1','Points leader draws one fewer'],[ico('forge')+' +1','The Forge gives one extra'],[ico('siege')+' −1','Besieged Hall: no Hall chip'],[ico('down'),'Last place draws first when chips run short']]};
 const legBtn=()=>`<button class="legb" data-leg aria-pressed="${legOn}" aria-label="What the icons mean">?</button>`;
 const legend=k=>legOn?`<div class="legend">${LEG[k].map(([i,t])=>`<div><b>${i}</b><span>${t}</span></div>`).join('')}</div>`:'';
 function drawCard(pop){const order=S.players.map((p,i)=>i).sort((a,b)=>(b===me)-(a===me));
  return `<div class="card"><div class="bagrow" title="Chips left in the bag"><svg viewBox="-32 -34 64 66" width="52" height="54" aria-hidden="true"><path d="M-9-27h18l-5 9c17 6 25 21 23 35-2 12-15 15-28 15s-26-3-28-15c-2-14 6-29 23-35z" fill="#8a6a45" stroke="#2a1f16" stroke-width="3" stroke-linejoin="round"/><path d="M-12-17h24" stroke="#c9a24a" stroke-width="4" stroke-linecap="round"/><path d="M-8 8h16" stroke="#6a5139" stroke-width="3"/></svg><span class="bagn">${S.bagLeft??S.bag.length}</span><span style="margin-left:auto">${legBtn()}</span></div>${legend('draw')}
  ${order.map(i=>{const p=S.players[i],d=p.drew||{n:0,k:0,why:[]},ch=i===me?(p.pend||[]).map(c=>c.v):Array(d.n).fill(null),tags=[...d.why,...(d.n<d.k?['short']:[])];
   return `<div class="drow${i===me?' me':''}"><span class="who" style="color:${p.color}"><svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true">${sig(i,0,0,1,p.color)}</svg>${esc(p.name)}</span><span class="tks">${ch.length?ch.map((v,j)=>tk(v,j,pop)).join(''):'<span class="tk empty">0</span>'}</span><span>${tags.map(t=>`<span class="tag" title="${TAG[t][1]}">${TAG[t][0]}</span>`).join('')}</span></div>`}).join('')}</div>`}
+const sigS=(i,sz=20)=>`<svg viewBox="-12 -12 24 24" width="${sz}" height="${sz}" aria-hidden="true">${sig(i,0,0,1,S.players[i].color)}</svg>`;
+const nm=i=>`<span class="who">${sigS(i)}${esc(S.players[i].name)}</span>`;
+function fightCards(){const F=S.fights||[];if(!F.length)return `<p class="muted" style="margin-top:8px">No fights this round.</p>`;
+ return `<div class="fgrid">${F.map(f=>{const ic=capOf(f.r)>=0?'hall':f.r===CR?'crown':R[f.r].s?'strong':'flag';
+  const out=f.W===null?'Everyone bounces':f.W===f.D?`${esc(S.players[f.W].name)} holds`:`${esc(S.players[f.W].name)} takes it`;
+  return `<div class="fc"><div class="fh">${ico(ic,18)}${rn(f.r)}</div>${[...f.sides].sort((a,b)=>b.tot-a.tot).map(sd=>`<div class="fs${sd.o===f.W?' win':''}">${nm(sd.o)}<span class="tks sm">${sd.chips.map(v=>`<span class="tk">${v}</span>`).join('')}${sd.sup.map(u=>`<span class="plus" title="Support from ${esc(S.players[u.o].name)}">+${u.v}</span>`).join('')}${sd.bon?`<span class="plus" title="Berserker">+1</span>`:''}</span><b>${sd.tot}</b></div>`).join('')}<div class="fo">${out}</div></div>`}).join('')}</div>`}
+function roundCard(){const g=S.gain||[],ev=S.ev||[],tk=S.took||[];
+ const evs=[...tk.map(t=>`<span class="ev" title="Captured">${sigS(t.o,18)}<b>${esc(S.players[t.o].name)}</b> ${ico('move',14)} ${rn(t.r)}</span>`),
+  ...ev.map(e=>e.k==='trib'?`<span class="ev" title="Tribute">${ico('trib',16)}${esc(S.players[e.o].name)} → ${esc(S.players[e.to].name)} ×${e.n}</span>`:e.k==='mus'?`<span class="ev" title="Muster">${ico('bag',16)}${esc(S.players[e.o].name)} +${e.n}</span>`:`<span class="ev" title="Army destroyed">${ico('cross',16)}${esc(S.players[e.o].name)} at ${rn(e.r)}</span>`)];
+ return `<div class="card"><h2>Battles</h2>${fightCards()}${g.length?`<div class="gain">${S.players.map((p,i)=>`<span class="gp" title="Points this round">${sigS(i,22)}${esc(p.name)} <b>+${g[i]}</b></span>`).join('')}</div>`:''}${evs.length?`<div class="evs">${evs.join('')}</div>`:''}
+ <details style="margin-top:10px"><summary>Full log</summary><div class="log">${S.log.map(l=>`<p>${l}</p>`).join('')}</div></details></div>`}
+const coachOff=()=>{try{return localStorage.getItem('ic-coach')==='off'}catch{return false}};
+const COACH={jarl:[['flag','Each Jarl bends one rule for you, all game long.'],['obj','Pick the one that fits how you want to play.']],
+ talk:[['sup','Talk out loud: offer deals, make threats. Nothing binds.'],['lock','When everyone is ready, the host taps Seal orders.']],
+ orders:[['hold','Give each army card an order.'],['move','For Move or Support, tap a glowing region on the map.'],['lock','Lock in. Nobody sees orders until everyone has locked in.']],
+ reveal:[['move','Every order appears at once. Solid arrows move, dashed arrows support.'],['str','The host taps Resolve fights.']],
+ results:[['str','Highest total wins. Ties go to the defender.'],['strong','Each Stronghold you hold scores 1 point a round. The Crown scores 2.']]};
+const coach=ph=>S.round===1&&!coachOff()&&COACH[ph]&&me>=0?`<div class="card coach"><div class="row" style="justify-content:space-between"><b>First round</b><button data-coach style="min-height:34px;padding:2px 12px">Got it</button></div><ol>${COACH[ph].map(([i,t],k)=>`<li><i>${k+1}</i><span>${ico(i,16)} ${t}</span></li>`).join('')}</ol></div>`:'';
+/* final standings: points, then Strongholds held, then attacks won */
+const rankAll=()=>S.players.map((p,i)=>i).sort((a,b)=>S.players[b].score-S.players[a].score||held(b)-held(a)||(S.players[b].wins||0)-(S.players[a].wins||0));
+function tieNote(rank){const a=rank[0],b=rank[1],A=S.players[a],B=S.players[b];if(b==null||A.score!==B.score)return '';
+ return held(a)!==held(b)?`Tied on ${A.score} points: more Strongholds held breaks it.`:(A.wins||0)!==(B.wins||0)?`Tied on points and Strongholds: more attacks won breaks it.`:`A true tie: the crown is shared.`}
+function chart(){const H=(S.history||[]).filter(h=>h.sc);if(H.length<2)return '';
+ const W=500,Ht=280,L=30,Rt=118,T=14,B=36,n=H.length,max=Math.max(4,...H.flatMap(h=>h.sc)),x=k=>L+(W-L-Rt)*k/n,y=v=>T+(Ht-T-B)*(1-v/max);
+ let g='';const step=max>40?10:5;for(let v=0;v<=max;v+=step)g+=`<line x1="${L}" x2="${W-Rt}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".15"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="14" fill="currentColor" opacity=".7">${v}</text>`;
+ for(let k=0;k<=n;k++)g+=`<text x="${x(k)}" y="${Ht-16}" text-anchor="middle" font-size="14" fill="currentColor" opacity=".7">${k}</text>`;
+ g+=`<text x="${(L+W-Rt)/2}" y="${Ht}" text-anchor="middle" font-size="14" fill="currentColor" opacity=".7">Round</text>`;
+ const ends=S.players.map((p,i)=>({i,v:H[n-1].sc[i],y:y(H[n-1].sc[i])})).sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<19)ends[k].y=ends[k-1].y+19;
+ S.players.forEach((p,i)=>{const pts=[[x(0),y(0)],...H.map((h,k)=>[x(k+1),y(h.sc[i])])].map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+  g+=`<polyline points="${pts}" fill="none" stroke="#1a130d" stroke-width="5" stroke-linejoin="round" opacity=".5"/><polyline points="${pts}" fill="none" stroke="${p.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  H.forEach((h,k)=>{g+=`<circle cx="${x(k+1)}" cy="${y(h.sc[i])}" r="10" fill="transparent"><title>${esc(p.name)}, round ${h.round}: ${h.sc[i]} points</title></circle><circle cx="${x(k+1)}" cy="${y(h.sc[i])}" r="3" fill="${p.color}" stroke="#1a130d" pointer-events="none"/>`})});
+ ends.forEach(e=>{const p=S.players[e.i];g+=`<g transform="translate(${W-Rt+8} ${e.y})">${sig(e.i,4,0,.6,p.color)}<text x="14" y="5" font-size="15" font-weight="700" fill="currentColor">${esc(p.name)} ${e.v}</text></g>`});
+ return `<div class="card"><h2>How it went</h2><svg viewBox="0 0 ${W} ${Ht+4}" style="width:100%;height:auto;margin-top:6px" role="img" aria-label="Points per round for each player">${g}</svg></div>`}
+function recap(rank){const P=S.players,H=(S.history||[]).filter(h=>h.sc);const aw=[];
+ const best=(f,lbl,ic,unit)=>{const v=P.map((p,i)=>f(i)),m=Math.max(...v);if(m>0){const w=v.map((x,i)=>x===m?i:-1).filter(i=>i>=0);aw.push(`<div class="aw">${ico(ic,26)}<span><b>${lbl}</b>${w.map(i=>esc(P[i].name)).join(' & ')} · ${m} ${m===1?unit.replace(/s( |$)/,'$1'):unit}</span></div>`)}};
+ best(i=>P[i].wins||0,'Warlord','str','attacks won');best(i=>held(i),'Landholder','strong','Strongholds');
+ if(H.length)best(i=>Math.max(...H.map((h,k)=>h.sc[i]-(k?H[k-1].sc[i]:0))),'Best round','crown','points');
+ const pod=[rank[1],rank[0],rank[2]].filter(i=>i!=null);
+ return `<div class="pod">${pod.map(i=>{const pl=rank.indexOf(i);return `<div>${sigS(i,pl?28:40)}<span>${esc(P[i].name)}</span><span class="blk" style="background:${P[i].color};height:${[96,64,44][pl]}px">${pl+1}</span></div>`}).join('')}</div><div class="awards" style="margin-bottom:12px">${aw.join('')}</div>`}
 function render(){
  const P=$('panel'),E=err?`<div class="card" style="border-color:var(--blood)">${esc(err)}</div>`:'';
  if(!db){drawMap(null);P.innerHTML=E+`<div class="card"><h2>Connecting…</h2>${wait('Connecting to the game server…')}</div>`;return}
@@ -589,7 +655,7 @@ function render(){
   const n=lobby.seats.length;
   P.innerHTML=top+E+`<div class="card"><p>Room code</p><h2 class="big">${ROOM}</h2><p class="muted">Open this page in another window or on another device and join with this code.</p></div>
   <div class="card"><h2>Warriors (${n})</h2>${lobby.seats.map((x,i)=>`<p><span class="dot" style="background:${COLORS[i]??COLORS[0]}"></span> ${esc(x.name)}${x.tab===lobby.host?' (host)':''}${x.tab===TAB?' · you':''}</p>`).join('')}
-  ${host()?(lobby.seats.filter(x=>fresh(x.tab)).length>=3?`<label class="row" style="margin:8px 0"><input type="checkbox" id="bas" style="min-height:0;width:22px;height:22px" ${basicPick?'checked':''}> Basic mode (no Jarls, sieges, landmarks or secret objectives). Good for a first game.</label><div class="row"><button class="go" id="b">Start game</button><button id="reroll" title="Roll a different random map">⟳ New map</button></div>`:wait('Need 3 to 6 players to start.')):wait('Waiting for the host to start.')}</div>`;
+  ${host()?(lobby.seats.filter(x=>fresh(x.tab)).length>=3?`<label class="row" style="margin:8px 0"><input type="checkbox" id="bas" style="min-height:0;width:22px;height:22px" ${basicPick?'checked':''}> Basic mode (no Jarls, sieges, landmarks or secret objectives). Good for a first game.</label><div class="row"><button class="go" id="b">Start game</button><button id="reroll" title="Roll a different random map">${ico('reroll')} New map</button></div>`:wait('Need 3 to 6 players to start.')):wait('Waiting for the host to start.')}</div>`;
   if($('bas'))$('bas').onchange=e=>basicPick=e.target.checked;if($('reroll'))$('reroll').onclick=()=>{AU.sfx('chip');roomRef.set({phase:'lobby',host:lobby.host,v:Date.now(),seed:newSeed()})};const b=$('b');if(b)b.onclick=()=>newGame(lobby.seats.filter(x=>fresh(x.tab)).slice(0,6),basicPick);$('lv').onclick=leave;return}
  $('sub').textContent=`Room ${ROOM} · Round ${S.round} of ${ROUNDS}`+(S.basic?' · Basic mode':'')+(S.round===ROUNDS?' · final round scores double':'')+(me>=0?' · you are '+S.players[me].name:' · watching');
  const rk=S.gid+S.round;
@@ -613,31 +679,32 @@ function render(){
 <p><b>Muster</b> (one army per player per round, not in your Hall and not on a Stronghold): +2 chips if you keep the region, but that army defends at half strength.</p><p><b>The bag:</b> chips are limited. Chips lost in fights go back into the bag at the start of the next round. When the bag is empty, no new chips come in. Whenever chips are handed out, the player in last place draws first.</p>
 <p><b>Reinforcements:</b> 1 chip + 1 per Stronghold. Place them in your Hall or a Stronghold you hold. The points leader draws one fewer.</p>
 ${S.basic?'':`<p><b>Jarls:</b> at the start everyone picks one of two leaders, each with one power for the whole game. ${Object.values(JARLS).map(j=>`<b>${j[0]}</b>: ${j[1].toLowerCase()}.`).join(' ')}</p><p><b>Siege:</b> hold every region next to an enemy Hall. They lose their free Hall chip and can't place reinforcements there.</p>
-<p><b>Landmarks:</b> each game uses two of the three kinds, one of each near every Hall. Holding two of the same kind doesn't stack. ⚒ The Forge gives +1 chip a round. ◬ Watchtower counts as a Stronghold and shows hidden chips next to it. ✦ Runestone gives +1 point a round. The Forge and Runestone are not Strongholds.</p>`}
-<p><b>Scoring:</b> 1 point per Stronghold each round, and The Crown in the center scores 2; round 8 counts double.${S.basic?'':' Secret objective +5 at the end.'}</p></div></details></div>`;
+<p><b>Landmarks:</b> each game uses two of the three kinds, one of each near every Hall. Holding two of the same kind doesn't stack. ${ico('forge',16)} The Forge gives +1 chip a round. ${ico('tower',16)} Watchtower counts as a Stronghold and shows hidden chips next to it. ${ico('stone',16)} Runestone gives +1 point a round. The Forge and Runestone are not Strongholds.</p>`}
+<p><b>Scoring:</b> 1 point per Stronghold each round, and The Crown in the center scores 2; round 8 counts double.${S.basic?'':' Secret objective +5 at the end.'} Ties for first: more Strongholds, then more attacks won.</p></div></details></div>`;
  if(S.phase==='jarl'){const p=S.players[me],pick=jarlSent(),w=S.players.filter(q=>!jarlSub(q.tab)).map(q=>esc(q.name));
-  P.innerHTML=top+E+(p&&!pick?`<div class="card"><h2>Choose your Jarl</h2><p class="muted">One power for the whole game. Everyone sees it.</p><div class="jpick">${p.offer.map(k=>`<button class="jcard" data-jarl="${k}">${jic(k,64)}<b>${JARLS[k][0]}</b><span>${JARLS[k][1]}</span></button>`).join('')}</div></div>`
+  P.innerHTML=top+E+coach('jarl')+(p&&!pick?`<div class="card"><h2>Choose your Jarl</h2><p class="muted">One power for the whole game. Everyone sees it.</p><div class="jpick">${p.offer.map(k=>`<button class="jcard" data-jarl="${k}">${jic(k,64)}<b>${JARLS[k][0]}</b><span>${JARLS[k][1]}</span></button>`).join('')}</div></div>`
    :`<div class="card"><h2>${p?'Jarl chosen':'Jarls being chosen'}</h2>${p?`<div class="jpick" style="grid-template-columns:1fr"><div class="jcard" aria-pressed="true">${jic(pick,64)}<b>${JARLS[pick][0]}</b><span>${JARLS[pick][1]}</span></div></div>`:''}<p>Waiting for: <b>${w.join(', ')||'everyone is in'}</b></p>${host()&&w.length?`<button id="jskip">Pick for ${w.length===1?w[0]:'them'}</button>`:''}</div>`)+rules;
   P.querySelectorAll('[data-jarl]').forEach(el=>el.onclick=()=>{AU.sfx('seal');const k=el.dataset.jarl;ss('ic-jarl',S.gid+':'+k);db.doc(`rooms/${ROOM}/orders/${TAB}`).set({gid:S.gid,round:0,jarl:k}).catch(e=>{err='Could not pick: '+e.message;render()});render()});
   if($('jskip'))$('jskip').onclick=()=>maybeJarl(true)}
  else if(S.phase==='talk'){const dk=S.gid+S.round,fresh=drawK!==dk;drawK=dk;
-  P.innerHTML=top+E+`<div class="card"><h2>Talk</h2><p class="muted">Deal, threaten, bluff. Nothing binds.</p>${hb('Seal orders')}</div>${jarlsCard()}${S.round>1&&S.players.some(p=>p.drew)?drawCard(fresh):logC}<div class="card">${scores()}</div>${rules}`;
+  P.innerHTML=top+E+`<div class="card"><h2>Talk</h2><p class="muted">Deal, threaten, bluff. Nothing binds.</p>${hb('Seal orders')}</div>${coach('talk')}${jarlsCard()}${S.round>1&&S.players.some(p=>p.drew)?drawCard(fresh):logC}<div class="card">${scores()}</div>${rules}`;
   if(fresh&&S.round>1)(S.players[me]?.pend||[]).forEach((c,j)=>AU.sfx('chip',.25+j*.12))}
  else if(S.phase==='orders'&&(me<0||lockedIn(S.players[me]))){const w=S.players.filter(p=>!lockedIn(p)&&!skipped(p.tab)).map(p=>esc(p.name));
   P.innerHTML=top+E+`<div class="card"><h2>${me<0?'Orders being written':'Orders locked in'}</h2>${me>=0?`<svg class="${sealK===S.gid+S.round?'':'stamp'}" viewBox="-44 -44 88 88" aria-hidden="true" style="width:84px;height:84px;display:block;margin:4px auto 0"><path d="M0-40C10-42 14-34 22-33S38-30 37-20 42-6 40 2 38 16 33 22 28 38 18 38 6 42-2 40-16 41-22 35-36 30-37 20-42 6-40-2-37-16-32-24-24-36-14-37-8-39 0-40Z" fill="#8f231c"/><circle r="26" fill="none" stroke="#c2463b" stroke-width="3"/>${sig(me,0,0,1.6,'#e3a49a')}</svg>`:''}<p>Waiting for: <b>${w.join(', ')||'everyone is in'}</b></p>${host()&&w.length&&me>=0?`<button id="skipb">Skip ${w.length===1?w[0]:'them'} this round</button>${wait('Their armies will hold.')}`:''}${me<0&&!watching?wait("You're not seated in this game. If you're rejoining, the host's window has to be open to let you back in."):''}</div>`;
   if($('skipb'))$('skipb').onclick=()=>db.doc(`rooms/${ROOM}/meta/skip`).set({gid:S.gid,round:S.round,tabs:S.players.filter(p=>!lockedIn(p)).map(p=>p.tab)})}
  else if(S.phase==='orders'){const mine=S.stacks.filter(s=>s.o===me),p=S.players[me],w=S.players.filter(lockedIn).length;
-  P.innerHTML=top+E+`<div class="card"><div class="row" style="justify-content:space-between"><h2>Your orders</h2><span class="row"><span class="tag" title="Players locked in">🔒 ${w}/${S.players.length}</span>${legBtn()}</span></div>${legend('orders')}${p.obj?`<p style="margin:6px 0 0"><span class="tag" title="Secret objective, +${OBJ_V} at the end">★ ${objText(p)}</span></p>`:''}${p.jarl?`<p style="margin:6px 0 0">${jbadge(me)} <span class="muted">${JARLS[p.jarl][1]}</span></p>`:''}${lmOf('tower',me)?'<p class="muted">◬ Your Watchtower shows hidden chips next to it.</p>':''}</div>`+
-  (p.pend?.length?`<div class="card" title="${siegeBy(me)>=0?'Your Hall is besieged: place them in any region you hold, or they are lost.':'Unplaced chips go to your Hall.'}"><div class="row" style="justify-content:space-between"><b>New chips</b><span class="tks">${p.pend.map(c=>tk(c.v)).join('')}</span></div><div class="row" style="margin-top:10px">${posts(me).map(r=>`<button data-post="${r}">${r===p.cap?'⌂ Hall':'♜ '+rn(r)}</button>`).join('')}</div></div>`:'')+
+  P.innerHTML=top+E+`<div class="card"><div class="row" style="justify-content:space-between"><h2>Your orders</h2><span class="row"><span class="tag" title="Players locked in">${ico('lock',15)} ${w}/${S.players.length}</span>${legBtn()}</span></div>${legend('orders')}${p.obj?`<p style="margin:6px 0 0"><span class="tag" title="Secret objective, +${OBJ_V} at the end">${ico('obj',15)} ${objText(p)}</span></p>`:''}${p.jarl?`<p style="margin:6px 0 0">${jbadge(me)} <span class="muted">${JARLS[p.jarl][1]}</span></p>`:''}${lmOf('tower',me)?`<p class="muted">${ico('tower',16)} Your Watchtower shows hidden chips next to it.</p>`:''}</div>`+
+  (p.pend?.length?`<div class="card" title="${siegeBy(me)>=0?'Your Hall is besieged: place them in any region you hold, or they are lost.':'Unplaced chips go to your Hall.'}"><div class="row" style="justify-content:space-between"><b>New chips</b><span class="tks">${p.pend.map(c=>tk(c.v)).join('')}</span></div><div class="row" style="margin-top:10px">${posts(me).map(r=>`<button data-post="${r}">${r===p.cap?ico('hall')+' Hall':ico('strong')+' '+rn(r)}</button>`).join('')}</div></div>`:'')+
   mine.map(s=>{const twins=mine.filter(x=>x!==s&&x.r===s.r),mv=legalMoves(s),o=s.ord;
-   const tgt=o.t==='hold'||o.t==='mus'||o.t==='trib'?'':`<div class="pick" role="group" aria-label="Target">${(o.t==='move'?mv:ADJ[s.r]).map(r=>`<button data-oto="${s.id}:${r}" aria-pressed="${o.to===r}">${R[r].s?'♜ ':''}${rn(r)}</button>`).join('')}</div>`;
+   const tgt=o.t==='hold'||o.t==='mus'||o.t==='trib'?'':`<div class="pick" role="group" aria-label="Target">${(o.t==='move'?mv:ADJ[s.r]).map(r=>`<button data-oto="${s.id}:${r}" aria-pressed="${o.to===r}">${R[r].s?ico('strong',15)+' ':''}${rn(r)}</button>`).join('')}</div>`;
    const who=o.t==='sup'||o.t==='trib'?`<div class="pick" role="group" aria-label="${o.t==='sup'?'Support':'Pay'} which player">${S.players.map((q,i)=>o.t==='trib'&&i===me?'':`<button data-ofor="${s.id}:${i}" aria-pressed="${o.for===i}" style="color:${q.color}"><svg viewBox="-12 -12 24 24" width="18" height="18" aria-hidden="true">${sig(i,0,0,1,q.color)}</svg>${esc(q.name)}</button>`).join('')}</div>`:'';
    const canMus=s.r!==p.cap&&(!R[s.r].s||J(me,'quart'))&&!mine.some(x=>x!==s&&x.ord.t==='mus');
-   const OB=[['hold','🛡','Hold','Stay and defend'],['move','➜','Move','Move to a neighbor'],['sup','✚','Support','Add strength to a fight next door'],...(canMus?[['mus','⚑','Muster','+2 chips, but defend at half strength']]:[]),...(s.chips.length<=TRIB_MAX||J(me,'gold')?[['trib','⛀','Tribute','Give these chips to another player']]:[])];
-   return `<div class="card army${s.id===actId?' act':''}" data-army="${s.id}"><div class="row" style="justify-content:space-between"><b>${rn(s.r)}</b><span class="tag" title="Strength">⚔ ${sum(s)}</span></div><div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}</div>
-   <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}" title="Split the picked chips into a new army">✂ Split</button>`:''}${twins.length?`<button data-merge="${s.id}" title="Merge your armies here">⧉ Merge</button>`:''}</div>
-   <div class="ords" role="group" aria-label="Order">${OB.map(([v,ic,l,t])=>`<button data-ot="${s.id}:${v}" aria-pressed="${o.t===v}" title="${t}"><span class="oi">${ic}</span>${l}</button>`).join('')}</div>${tgt}${who}</div>`}).join('')+
+   const OB=[['hold','hold','Hold','Stay and defend'],['move','move','Move','Move to a neighbor'],['sup','sup','Support','Add strength to a fight next door'],...(canMus?[['mus','mus','Muster','+2 chips, but defend at half strength']]:[]),...(s.chips.length<=TRIB_MAX||J(me,'gold')?[['trib','trib','Tribute','Give these chips to another player']]:[])];
+   return `<div class="card army${s.id===actId?' act':''}" data-army="${s.id}"><div class="row" style="justify-content:space-between"><b>${rn(s.r)}</b><span class="tag" title="Strength">${ico('str',15)} ${sum(s)}</span></div><div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}</div>
+   <div class="row">${s.chips.length>1?`<button data-dosplit="${s.id}" title="Split the picked chips into a new army">${ico('split',16)} Split</button>`:''}${twins.length?`<button data-merge="${s.id}" title="Merge your armies here">${ico('merge',16)} Merge</button>`:''}</div>
+   <div class="ords" role="group" aria-label="Order">${OB.map(([v,ic,l,t])=>`<button data-ot="${s.id}:${v}" aria-pressed="${o.t===v}" title="${t}"><span class="oi">${ico(ic,24)}</span>${l}</button>`).join('')}</div>${tgt}${who}</div>`}).join('')+
   `<button class="go" id="lock">Lock in orders</button>`;
+  if(coach('orders'))P.insertAdjacentHTML('afterbegin',coach('orders'));
   const find=id=>S.stacks.find(s=>s.id===+id);
   P.querySelectorAll('[data-army]').forEach(el=>el.addEventListener('pointerdown',()=>{if(actId!==+el.dataset.army){actId=+el.dataset.army;drawMap(mapSVG('private'));P.querySelectorAll('.army').forEach(c=>c.classList.toggle('act',c===el))}}));
   P.querySelectorAll('[data-post]').forEach(el=>el.onclick=()=>{place(me,+el.dataset.post);AU.sfx('chip');AU.sfx('chip',.08);render()});
@@ -658,12 +725,13 @@ ${S.basic?'':`<p><b>Jarls:</b> at the start everyone picks one of two leaders, e
    const plain=JSON.stringify(S.stacks.filter(s=>s.o===me)),salt=crypto.getRandomValues(new Uint32Array(4)).join('-');
    ss('ic-seal',JSON.stringify({gid:S.gid,round:S.round,plain,salt}));
    sha(plain+salt).then(hash=>db.doc(`rooms/${ROOM}/orders/${TAB}`).set({gid:S.gid,round:S.round,hash})).catch(e=>{err='Could not lock in: '+e.message;render()})}}
- else if(S.phase==='reveal')P.innerHTML=top+E+`<div class="card"><h2>Reveal</h2><p class="muted">Solid arrows move, dashed arrows support.</p>${(S.sealLog||[]).map(l=>`<p><b>${esc(l)}</b></p>`).join('')}${S.stacks.filter(s=>s.ord.t!=='hold').map(s=>`<p>${pname(s.o)} ${ordText(s)}</p>`).join('')||'<p>Everyone holds.</p>'}${hb('Resolve fights')}</div>`;
- else if(S.phase==='results')P.innerHTML=top+E+`<div class="card"><h2>Results</h2>${hb('Next round')}</div>${logC}<div class="card">${scores()}</div>${hist()}`;
- else if(S.phase==='end'){const rank=S.players.map((p,i)=>i).sort((a,b)=>S.players[b].score-S.players[a].score);
-  P.innerHTML=top+E+`<div class="card"><p>Winner</p><h2 class="big">${pname(rank[0])}</h2>${hb('Back to lobby')}</div>${logC}<div class="card"><table><tr><th>Player</th><th>Objective</th><th>Points</th></tr>${rank.map(i=>`<tr><td>${pname(i)}</td><td>${S.players[i].obj?objText(S.players[i])+' '+(objDone(S.players[i],i)?'✓':'✗'):'—'}</td><td>${S.players[i].score}</td></tr>`).join('')}</table></div>${hist()}`}
+ else if(S.phase==='reveal')P.innerHTML=top+E+`<div class="card"><h2>Reveal</h2><p class="muted">Solid arrows move, dashed arrows support.</p>${coach('reveal')}${(S.sealLog||[]).map(l=>`<p><b>${esc(l)}</b></p>`).join('')}${S.stacks.filter(s=>s.ord.t!=='hold').map(s=>`<p>${pname(s.o)} ${ordText(s)}</p>`).join('')||'<p>Everyone holds.</p>'}${hb('Resolve fights')}</div>`;
+ else if(S.phase==='results')P.innerHTML=top+E+`<div class="card"><h2>Results</h2>${hb('Next round')}</div>${coach('results')}${roundCard()}<div class="card">${scores()}</div>${hist()}`;
+ else if(S.phase==='end'){const rank=rankAll(),tn=tieNote(rank);
+  P.innerHTML=top+E+`<div class="card"><p>Winner</p><h2 class="big">${pname(rank[0])}</h2>${tn?`<p class="muted">${tn}</p>`:''}${recap(rank)}${hb('Back to lobby')}</div>${chart()}${roundCard()}<div class="card"><table><tr><th>Player</th><th>Objective</th><th>Points</th></tr>${rank.map(i=>`<tr><td>${pname(i)}</td><td>${S.players[i].obj?objText(S.players[i])+' '+(objDone(S.players[i],i)?ico('check'):ico('cross')):'—'}</td><td>${S.players[i].score}</td></tr>`).join('')}</table></div>${hist()}`}
  if($('lv'))$('lv').onclick=leave;
  P.querySelectorAll('[data-leg]').forEach(el=>el.onclick=()=>{legOn=!legOn;AU.sfx('tick');render()});
+ P.querySelectorAll('[data-coach]').forEach(el=>el.onclick=()=>{try{localStorage.setItem('ic-coach','off')}catch{}AU.sfx('tick');render()});
  onPhase();if(S.phase==='orders'&&me>=0&&subs[S.players[me].tab]?.round===S.round)sealK=S.gid+S.round;
  const b=$('b');if(b)b.onclick=()=>{b.disabled=true;
   if(S.phase==='talk'){S.phase='orders';commit()}
