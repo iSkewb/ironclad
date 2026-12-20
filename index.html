@@ -38,7 +38,10 @@ header h1{font-size:46px;color:var(--birch)}header p{margin:4px 0 0;color:var(--
 main{max-width:1640px;margin:0 auto;padding:14px 16px 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 @media(min-width:1200px){main{grid-template-columns:minmax(0,1.8fr) minmax(360px,1fr)}#mw{position:sticky;top:10px;align-self:start;justify-self:center;width:min(100%,calc(100vh - 24px))}}
-#map{width:100%;height:auto;background:#16242b;border-radius:14px;display:block;border:7px solid #3b2f24;box-shadow:0 0 0 2px #1a130d,inset 0 0 40px #000a}
+/* each layer gets its own GPU layer, so an animation only repaints the small layer it lives in */
+.lay{position:absolute;left:7px;top:7px;width:calc(100% - 14px);height:calc(100% - 14px);pointer-events:none;will-change:transform}#fx .tgt{pointer-events:auto}#map{will-change:transform}
+#mapimg{position:absolute;left:7px;top:7px;width:calc(100% - 14px);aspect-ratio:1;pointer-events:none;border-radius:8px}
+#map{position:relative;width:100%;height:auto;background:transparent;border-radius:14px;display:block;border:7px solid #3b2f24;box-shadow:0 0 0 2px #1a130d,inset 0 0 40px #000a}
 #panel{display:grid;gap:12px;align-content:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:inset 0 0 0 3px light-dark(#e8dcc2,#262d29),0 2px 0 light-dark(#cbb894,#0b0e0d)}
 .card h2{font-size:30px}
@@ -48,7 +51,7 @@ main{max-width:1640px;margin:0 auto;padding:14px 16px 40px;display:grid;gap:16px
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}th{font-family:Grenze,serif}
 .log p{margin:6px 0}.muted{opacity:.75;font-size:15px}
 .big{font-size:40px}
-#mw{position:relative}#ov{position:absolute;inset:0;pointer-events:none}#ov[hidden]{display:none}
+#mw{position:relative;background:#16242b}#ov{position:absolute;inset:0;pointer-events:none}#ov[hidden]{display:none}
 .ring{position:absolute;width:16%;aspect-ratio:1;border:5px solid var(--gold);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 30px var(--gold);animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{from{transform:translate(-50%,-50%) scale(.85)}to{transform:translate(-50%,-50%) scale(1.05)}}
 .fight{pointer-events:auto;position:absolute;left:4%;right:4%;bottom:4%;background:#1e2b25f2;color:var(--birch);border:3px solid #3b2f24;border-radius:10px;padding:12px;box-shadow:0 8px 30px #000a}
@@ -62,7 +65,7 @@ details{padding:4px 0}summary{cursor:pointer;font-family:Grenze,serif;font-weigh
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;overflow:hidden;box-shadow:inset 0 -10px 0 -4px #c9a24a22}
 .ttl{display:flex;align-items:center;gap:14px}.emb{width:58px;height:58px;flex:none;filter:drop-shadow(0 3px 0 #0008)}
 .ttl,.hctl{position:relative;z-index:1}.hctl{display:flex;gap:6px}.hctl button{min-height:40px;padding:4px 12px;font-size:15px}.hctl button[aria-pressed=false]{opacity:.55}
-.hship{position:absolute;bottom:2px;left:-90px;width:80px;opacity:.3;pointer-events:none;animation:sail 75s linear infinite}
+.hship{will-change:transform;position:absolute;bottom:2px;left:-90px;width:80px;opacity:.3;pointer-events:none;animation:sail 75s steps(450) infinite}
 @keyframes sail{to{transform:translateX(calc(100vw + 180px))}}
 .hship g{animation:bob 2.6s ease-in-out infinite alternate}
 #mw{overflow:hidden;border-radius:14px}
@@ -99,9 +102,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .pod{display:flex;align-items:end;justify-content:center;gap:10px;margin:10px 0}.pod div{display:grid;justify-items:center;gap:4px;font-family:Grenze,serif;font-weight:700}.pod .blk{width:84px;border-radius:8px 8px 0 0;display:grid;place-items:center;color:#fff;font-size:26px;border:2px solid #1a130d}
 .awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}.aw{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:#1e2b25;color:var(--birch);font-size:15px}.aw b{display:block;font-family:Grenze,serif;color:var(--gold);font-size:17px}
 .army.act{box-shadow:0 0 0 3px var(--gold),0 2px 0 #0003}
-#map .tgt{cursor:pointer}#map .tgt circle{animation:tglow 1.1s ease-in-out infinite alternate}#map .tgt.on circle{animation:none}#map .tgt:hover circle{fill-opacity:.3}
+.mapl .tgt{cursor:pointer}.mapl .tgt circle{animation:tglow 1.1s steps(8) infinite alternate}.mapl .tgt.on circle{animation:none}.mapl .tgt:hover circle{fill-opacity:.3}
 @keyframes tglow{from{stroke-opacity:.45}to{stroke-opacity:1}}
-#map .actring{animation:glow 1.4s ease-in-out infinite alternate}
+.mapl .actring{animation:glow 1.4s steps(10) infinite alternate}
 .legb{min-height:36px;width:36px;padding:0;border-radius:50%;font-size:18px}.legb[aria-pressed=true]{background:linear-gradient(#ad3a30,#7a231d)}
 .legend{display:grid;gap:4px;margin-top:10px;padding:10px;border-radius:8px;background:#1e2b25;color:var(--birch);font-size:15px}.legend div{display:grid;grid-template-columns:2.6em 1fr;gap:8px;align-items:baseline}.legend b{color:var(--gold);text-align:center;font-family:Grenze,serif}
 .ords{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin-top:10px}
@@ -111,26 +114,26 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .pick button[aria-pressed=true] svg *{stroke:#fff}.pick button[aria-pressed=true] svg [fill]:not([fill=none]){fill:#fff}
 [data-post]{background:linear-gradient(#3d5a4a,#24382e)}
 #ban p{display:inline-block;margin:6px 0 0;padding:3px 16px;border-radius:6px;background:#1e2b25e6;border:2px solid #3b2f24;color:var(--gold);font-family:Grenze,serif;font-weight:700;font-size:clamp(16px,2.6vw,24px)}
-#map .wave{animation:wave 8s linear infinite}@keyframes wave{to{transform:translateX(-80px)}}
-#map .fog{animation:fog 80s ease-in-out infinite alternate}@keyframes fog{from{transform:translateX(-140px)}to{transform:translateX(140px)}}
-.bob{animation:bob 3.2s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(6px)}}
-#map .flag{transform-box:fill-box;transform-origin:left center;animation:flag 1.7s ease-in-out infinite alternate}@keyframes flag{from{transform:skewY(-7deg) scaleX(.93)}to{transform:skewY(5deg) scaleX(1.04)}}
-#map .flame{transform-box:fill-box;transform-origin:center bottom;animation:flick .2s ease-in-out infinite alternate}@keyframes flick{from{transform:scale(.82,1.12);opacity:.75}to{transform:scale(1.1,.9);opacity:1}}
-#map .crownglow{animation:glow 2.6s ease-in-out infinite alternate}@keyframes glow{from{opacity:.3}to{opacity:.85}}
-#map .slide{animation:slide 1s cubic-bezier(.3,.7,.3,1) both}@keyframes slide{from{transform:translate(var(--dx),var(--dy))}}
-#map .cap{opacity:0;transform-box:fill-box;transform-origin:center;animation:cap 1.1s ease-out .6s 3 both}@keyframes cap{from{transform:scale(.7);opacity:1}to{transform:scale(1.9);opacity:0}}
-#map .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}
-#map .fade{animation:fadein .8s ease-out both}@keyframes fadein{from{opacity:0}}
+.mapl .wave{animation:wave 8s steps(32) infinite}@keyframes wave{to{transform:translateX(-80px)}}
+.mapl .fog{animation:fog 80s steps(140) infinite alternate}@keyframes fog{from{transform:translateX(-140px)}to{transform:translateX(140px)}}
+.bob{animation:bob 3.2s steps(8) infinite alternate}@keyframes bob{to{transform:translateY(6px)}}
+.mapl .flag{transform-box:fill-box;transform-origin:left center;animation:flag 1.7s steps(10) infinite alternate}@keyframes flag{from{transform:skewY(-7deg) scaleX(.93)}to{transform:skewY(5deg) scaleX(1.04)}}
+.mapl .flame{transform-box:fill-box;transform-origin:center bottom;animation:flick .24s steps(2) infinite alternate}@keyframes flick{from{transform:scale(.82,1.12);opacity:.75}to{transform:scale(1.1,.9);opacity:1}}
+.mapl .crownglow{animation:glow 2.6s steps(12) infinite alternate}@keyframes glow{from{opacity:.3}to{opacity:.85}}
+.mapl .slide{animation:slide 1s cubic-bezier(.3,.7,.3,1) both}@keyframes slide{from{transform:translate(var(--dx),var(--dy))}}
+.mapl .cap{opacity:0;transform-box:fill-box;transform-origin:center;animation:cap 1.1s ease-out .6s 3 both}@keyframes cap{from{transform:scale(.7);opacity:1}to{transform:scale(1.9);opacity:0}}
+.mapl .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.mapl .fade{animation:fadein .8s ease-out both}@keyframes fadein{from{opacity:0}}
 .side.win{animation:winr .5s ease-out 1.1s both}@keyframes winr{to{background:#c9a24a3a;box-shadow:inset 4px 0 0 var(--gold)}}
 .stamp{width:84px;height:84px;margin:4px auto 0;display:block;animation:stamp .55s cubic-bezier(.2,1.6,.4,1) both}@keyframes stamp{from{transform:scale(2.4) rotate(-25deg);opacity:0}}
 .conf{position:absolute;top:-4%;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear both}
 @keyframes fall{from{top:-4%;transform:rotate(0)}to{top:104%;transform:rotate(900deg) translateX(40px)}}
-@media (prefers-reduced-motion:reduce){#map .draw{stroke-dashoffset:0}#ban.show{opacity:1}}
+@media (prefers-reduced-motion:reduce){.mapl .draw{stroke-dashoffset:0}#ban.show{opacity:1}}
 </style>
 <header><div class="ttl"><svg class="emb" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="29" fill="#6a5139" stroke="#2a1f16" stroke-width="3"/><path d="M-27 -9H27M-27 9H27" stroke="#43331f" stroke-width="2"/><path d="M0 -29V29M-29 0H29" stroke="#9a2f27" stroke-width="7"/><circle r="27" fill="none" stroke="#c9a24a" stroke-width="3"/><circle r="8" fill="#c9a24a" stroke="#2a1f16" stroke-width="2.5"/><g fill="#efe6d2"><circle cx="0" cy="-23" r="1.8"/><circle cx="0" cy="23" r="1.8"/><circle cx="-23" cy="0" r="1.8"/><circle cx="23" cy="0" r="1.8"/></g></svg><div><h1>Ironclad</h1><p id="sub">Secret orders, bluffing armies, deals nobody has to keep</p></div></div>
 <div class="hctl"><button id="mus" aria-pressed="true">Music</button><button id="sfx" aria-pressed="true">Sound</button></div>
 <svg class="hship" viewBox="-44 -40 88 50" aria-hidden="true"><g><path d="M-40 -2Q-44 -14 -36 -16Q-34 -8 -30 -4H30Q34 -8 36 -16Q44 -14 40 -2Q0 16 -40 -2Z" fill="#efe6d2"/><path d="M0 -4V-38" stroke="#efe6d2" stroke-width="3"/><path d="M-16 -36H16L13 -12H-13Z" fill="#9a2f27" stroke="#efe6d2" stroke-width="2"/><path d="M-16 -24H16M0 -36V-12" stroke="#efe6d2" stroke-width="1.5"/></g></svg></header>
-<main><div id="mw"><svg id="map" viewBox="-440 -440 880 880" role="img" aria-label="Game map"></svg><div id="ov" hidden></div><div id="ban" aria-live="polite"></div></div><section id="panel"></section></main>
+<main><div id="mw"><img id="mapimg" alt=""><svg id="deco" class="mapl lay" aria-hidden="true"></svg><svg id="map" class="mapl" viewBox="-440 -440 880 880" role="img" aria-label="Game map"></svg><svg id="fx" class="mapl lay" aria-hidden="true"></svg><div id="ov" hidden></div><div id="ban" aria-live="polite"></div></div><section id="panel"></section></main>
 <script>
 {
 const COLORS=['#a8322a','#2f5f8e','#3f7048','#c08a28','#74508a','#3c8a8a'];
@@ -402,12 +405,12 @@ function bgSVG(){
  <radialGradient id="fogg"><stop offset="0" stop-color="#eef2ee" stop-opacity=".16"/><stop offset="1" stop-color="#eef2ee" stop-opacity="0"/></radialGradient>
  <radialGradient id="cg"><stop offset=".3" stop-color="#ffd76a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
  <radialGradient id="vig"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>`;
- const V=VB,LR=VB-50;h+=`<rect x="${-V}" y="${-V}" width="${2*V}" height="${2*V}" fill="url(#sea)"/>`;
+ const V=VB,LR=VB-50;let a=`<defs><radialGradient id="fogg"><stop offset="0" stop-color="#eef2ee" stop-opacity=".16"/><stop offset="1" stop-color="#eef2ee" stop-opacity="0"/></radialGradient><radialGradient id="cg"><stop offset=".3" stop-color="#ffd76a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient><clipPath id="seaclip"><path clip-rule="evenodd" d="M${-V} ${-V}H${V}V${V}H${-V}ZM${LR+34} 0A${LR+34} ${LR+34} 0 1 0 ${-LR-34} 0A${LR+34} ${LR+34} 0 1 0 ${LR+34} 0Z"/></clipPath></defs><g clip-path="url(#seaclip)">`;h+=`<rect x="${-V}" y="${-V}" width="${2*V}" height="${2*V}" fill="url(#sea)"/>`;
  const wv='q20 -8 40 0'+' t40 0'.repeat(Math.ceil((2*V+200)/40));
- for(let k=0;k<Math.ceil(2*V/62);k++){const y=-V+30+k*62;h+=`<path class="wave" style="animation-delay:${-k*1.3}s" d="M${-V-80} ${y} ${wv}" fill="none" stroke="#3d5862" stroke-width="1.5" opacity=".35"/>`}
- h+=`<g transform="translate(${-V+68} ${-V+48})"><g class="bob"><path d="M-30 0c5-15 16-15 21 0M2 0c5-15 16-15 21 0M29 -1c3-13 15-12 17-1" stroke="#2c4a40" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="43" cy="-7" r="1.8" fill="#0d171b"/></g></g>`;
- h+=`<g transform="translate(${V-68} ${V-42})"><g class="bob" style="animation-delay:-1.2s"><path d="M-34 -2Q-38 -12 -31 -14Q-29 -7 -25 -4H25Q29 -7 31 -14Q38 -12 34 -2Q0 12 -34 -2Z" fill="#3b2f24" stroke="#1a130d" stroke-width="2"/><path d="M0 -4V-34" stroke="#3b2f24" stroke-width="3"/><path d="M-14 -32H14L11 -11H-11Z" fill="#7a231d" stroke="#1a130d" stroke-width="2"/></g></g>`;
- h+=`<g transform="translate(${-V+52} ${V-52})" opacity=".85"><circle r="28" fill="none" stroke="#c9a24a" stroke-width="2"/><path d="M0-40L7 0L0 40L-7 0Z" fill="#c9a24a" stroke="#1a130d" stroke-width="1.5"/><path d="M-40 0L0 6L40 0L0 -6Z" fill="#8a7457" stroke="#1a130d" stroke-width="1.5"/><text y="-44" text-anchor="middle" font-family="Grenze,serif" font-weight="700" font-size="15" fill="#c9a24a">N</text></g>`;
+ for(let k=0;k<Math.ceil(2*V/62);k++){const y=-V+30+k*62;a+=`<path class="wave" style="animation-delay:${-k*1.3}s" d="M${-V-80} ${y} ${wv}" fill="none" stroke="#3d5862" stroke-width="1.5" opacity=".35"/>`}
+ a+='</g>';a+=`<g transform="translate(${-V+68} ${-V+48})"><g class="bob"><path d="M-30 0c5-15 16-15 21 0M2 0c5-15 16-15 21 0M29 -1c3-13 15-12 17-1" stroke="#2c4a40" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="43" cy="-7" r="1.8" fill="#0d171b"/></g></g>`;
+ a+=`<g transform="translate(${V-68} ${V-42})"><g class="bob" style="animation-delay:-1.2s"><path d="M-34 -2Q-38 -12 -31 -14Q-29 -7 -25 -4H25Q29 -7 31 -14Q38 -12 34 -2Q0 12 -34 -2Z" fill="#3b2f24" stroke="#1a130d" stroke-width="2"/><path d="M0 -4V-34" stroke="#3b2f24" stroke-width="3"/><path d="M-14 -32H14L11 -11H-11Z" fill="#7a231d" stroke="#1a130d" stroke-width="2"/></g></g>`;
+ a+=`<g transform="translate(${-V+52} ${V-52})" opacity=".85"><circle r="28" fill="none" stroke="#c9a24a" stroke-width="2"/><path d="M0-40L7 0L0 40L-7 0Z" fill="#c9a24a" stroke="#1a130d" stroke-width="1.5"/><path d="M-40 0L0 6L40 0L0 -6Z" fill="#8a7457" stroke="#1a130d" stroke-width="1.5"/><text y="-44" text-anchor="middle" font-family="Grenze,serif" font-weight="700" font-size="15" fill="#c9a24a">N</text></g>`;
  h+=`<g filter="url(#coast)"><circle r="${LR+18}" fill="#e9e4d6" opacity=".16"/><circle r="${LR+5}" fill="#2f3a2c"/><circle r="${LR}" fill="url(#land)"/></g><circle r="${LR-2}" fill="#000" filter="url(#moss)" opacity=".9"/>`;
  const deco=MAP.deco?MAP.deco.map(d=>[...d]):[],N=NM,st=360/N;if(!MAP.deco)for(let i=0;i<N;i++){deco.push(['m',...pt(290,i*st-90+st/4)]);deco.push(['t',...pt(408,i*st-90+st/4)]);deco.push(['t',...pt(400,i*st-90-st/4)]);deco.push(['t',...pt(195,i*st-90+st/2)])}
  deco.forEach(([k,x,y])=>{h+=k==='m'?`<g transform="translate(${x} ${y})"><path d="M-26 14 L-6 -18 L6 -2 L14 -12 L30 14Z" fill="#5d6157" stroke="#2c2e29" stroke-width="2"/><path d="M-6 -18 L-2 14 M14 -12 L10 14" stroke="#4a4e46" stroke-width="3"/><path d="M-10 -12 L-6 -18 L-1 -10 Z M11 -8 L14 -12 L18 -6Z" fill="#eef0ec"/></g>`
@@ -419,28 +422,33 @@ function bgSVG(){
  MAP.mtn.forEach(([a,b])=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+90;
   h+=`<g transform="translate(${Math.round(mx)} ${Math.round(my)}) rotate(${Math.round(ang)})">${[-34,0,34].map((dx,k)=>`<g transform="translate(${dx} ${k===1?-4:4}) rotate(${-Math.round(ang)})"><path d="M-24 14 L-4 -20 L8 -4 L15 -12 L28 14Z" fill="#6b6e63" stroke="#2c2e29" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9 -12 L-4 -20 L1 -11 Z M12 -8 L15 -12 L19 -6Z" fill="#eef0ec"/></g>`).join('')}</g>`});
  h+='<g filter="url(#rough)">';ADJ.forEach((a,i)=>a.forEach(j=>{if(j>i&&!isSea(i,j))h+=`<line x1="${R[i].x}" y1="${R[i].y}" x2="${R[j].x}" y2="${R[j].y}" stroke="#2b2116" stroke-width="7" stroke-linecap="round" opacity=".55"/><line x1="${R[i].x}" y1="${R[i].y}" x2="${R[j].x}" y2="${R[j].y}" stroke="#b39769" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>`}));h+='</g>';
- h+=`<ellipse class="fog" cx="${-V*.27}" cy="${-V*.34}" rx="${V*.6}" ry="${V*.2}" fill="url(#fogg)"/><ellipse class="fog" style="animation-delay:-40s" cx="${V*.32}" cy="${V*.39}" rx="${V*.68}" ry="100" fill="url(#fogg)"/>`;
- return h}
-let bgK='',fgH='';
+ a+=`<ellipse class="fog" cx="${-V*.27}" cy="${-V*.34}" rx="${V*.6}" ry="${V*.2}" fill="url(#fogg)"/><ellipse class="fog" style="animation-delay:-40s" cx="${V*.32}" cy="${V*.39}" rx="${V*.68}" ry="100" fill="url(#fogg)"/>`;
+ return {s:h,a}}
+let bgK='',fgH='',fxH='',imgK='',imgU='',BG=null;
 /* only touch the DOM when the picture changed, so running animations aren't restarted by repeat renders */
-function drawMap(fg){const m=$('map');if(fg==null){m.innerHTML='';bgK='';return}
- const k=NM+'/'+NB+'/'+NS;if(bgK!==k){m.setAttribute('viewBox',`${-VB} ${-VB} ${2*VB} ${2*VB}`);m.innerHTML=`<g id="bg">${bgSVG()}</g><g id="fg"></g>`;bgK=k;fgH=''}if(fg!==fgH){$('fg').innerHTML=fg;fgH=fg}}
+/* the static art (filters, land, territory, buildings) is baked into one picture that the browser paints once;
+   only the light live layer (labels, armies, flags, arrows, waves) is an SVG that animates */
+function drawMap(m){const svg=$('map'),im=$('mapimg');if(m==null){svg.innerHTML='';$('deco').innerHTML='';$('fx').innerHTML='';bgK='';imgK='';fxH='';im.removeAttribute('src');return}
+ const k=NM+'/'+NB+'/'+NS;if(bgK!==k){['map','deco','fx'].forEach(id=>$(id).setAttribute('viewBox',`${-VB} ${-VB} ${2*VB} ${2*VB}`));BG=bgSVG();$('deco').innerHTML=BG.a;svg.innerHTML='<g id="fg"></g>';bgK=k;fgH='';imgK='';fxH=''}
+ if(m.s!==imgK){imgK=m.s;const url=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-VB} ${-VB} ${2*VB} ${2*VB}" width="${2*VB}" height="${2*VB}">${BG.s}${m.s}</svg>`],{type:'image/svg+xml'}));
+  const old=imgU;imgU=url;const n=new Image();n.src=url;n.decode().catch(()=>{}).then(()=>{if(imgU!==url)return;im.src=url;if(old)setTimeout(()=>URL.revokeObjectURL(old),2000)})}
+ if(m.d!==fgH){$('fg').innerHTML=m.d;fgH=m.d}if(m.f!==fxH){$('fx').innerHTML=m.f;fxH=m.f}}
 let prevS=null,staging=false,slideK='';
 function mapSVG(view){
  const P=S.players,slide=slideK&&prevS&&slideK===S.gid+S.round;
  let h='<defs>'+P.map((p,i)=>`<marker id="a${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${p.color}" stroke="#1a130d" stroke-width="1.2"/></marker><radialGradient id="t${i}"><stop offset=".3" stop-color="${p.color}" stop-opacity=".6"/><stop offset="1" stop-color="${p.color}" stop-opacity="0"/></radialGradient>`).join('')+'</defs>';
- let terr='',shapes='',over='';
+ let terr='',shapes='',over='',fxl='';
  R.forEach((r,i)=>{const o=S.own[i],c=capOf(i),fill=o===null?'#8a7457':P[o].color;
   if(o!==null&&c<0)terr+=`<circle cx="${r.x}" cy="${r.y}" r="84" fill="url(#t${o})"/>`;
-  if(i===CR)terr+=`<circle class="crownglow" cx="${r.x}" cy="${r.y}" r="74" fill="url(#cg)"/>`;
+  if(i===CR)fxl+=`<circle class="crownglow" cx="${r.x}" cy="${r.y}" r="74" fill="url(#cg)"/>`;
   if(c>=0){const col=P[c].color;
    shapes+=`<g transform="translate(${r.x} ${r.y})"><path d="M-52 -2 L0 -44 L52 -2 L52 40 L-52 40Z" fill="${col}" stroke="#1f1710" stroke-width="5" stroke-linejoin="round"/><path d="M-46 12H46M-46 26H46" stroke="#0005" stroke-width="2"/><path d="M-11 40V20a11 11 0 0 1 22 0V40Z" fill="#1f1710"/><path d="M-50 -2 L0 -44 L50 -2" fill="none" stroke="#3b2c1c" stroke-width="9" stroke-linecap="round"/><path d="M-8 -40 L-16 -56 M8 -40 L16 -56" stroke="#3b2c1c" stroke-width="6" stroke-linecap="round"/></g>`;
-   const fx=r.x>60?-1:1;over+=`<g transform="translate(${r.x+40*fx} ${r.y-4}) scale(${fx} 1)"><path d="M0 0V-60" stroke="#2a1f16" stroke-width="4" stroke-linecap="round"/><g class="flag" style="animation-delay:${-i*.3}s"><path d="M2 -60H42L34 -48L42 -36H2Z" fill="${col}" stroke="#1a130d" stroke-width="2" stroke-linejoin="round"/>${sig(c,19,-48,.62,'#efe6d2')}</g></g>`;
+   const fx=r.x>60?-1:1;fxl+=`<g transform="translate(${r.x+40*fx} ${r.y-4}) scale(${fx} 1)"><path d="M0 0V-60" stroke="#2a1f16" stroke-width="4" stroke-linecap="round"/><g class="flag" style="animation-delay:${-i*.3}s"><path d="M2 -60H42L34 -48L42 -36H2Z" fill="${col}" stroke="#1a130d" stroke-width="2" stroke-linejoin="round"/>${sig(c,19,-48,.62,'#efe6d2')}</g></g>`;
    if(P[c].jarl&&JARLS[P[c].jarl])over+=`<g transform="translate(${r.x-46*fx} ${r.y-40})"><circle r="20" fill="#1e2b25" stroke="${col}" stroke-width="3.5"/><g transform="scale(1.25)">${jg(P[c].jarl,'#e2b84f',2.2)}</g></g>`;
-   [-21,21].forEach((dx,k)=>{over+=`<g transform="translate(${r.x+dx} ${r.y+22})"><rect x="-1.5" y="0" width="3" height="12" fill="#3b2c1c"/><path class="flame" style="animation-delay:${-(i+k)*.07}s" d="M0 1c-5-4-4-9 0-14c4 5 5 10 0 14z" fill="#ffb347" stroke="#e0602a" stroke-width="1"/></g>`})}
+   [-21,21].forEach((dx,k)=>{fxl+=`<g transform="translate(${r.x+dx} ${r.y+22})"><rect x="-1.5" y="0" width="3" height="12" fill="#3b2c1c"/><path class="flame" style="animation-delay:${-(i+k)*.07}s" d="M0 1c-5-4-4-9 0-14c4 5 5 10 0 14z" fill="#ffb347" stroke="#e0602a" stroke-width="1"/></g>`})}
   else{shapes+=`<g transform="translate(${r.x} ${r.y})"><circle r="40" fill="${fill}"/><path d="M-14 -38 V38 M14 -38 V38" stroke="#0005" stroke-width="2"/><circle r="40" fill="none" stroke="${r.lm?'#8fb6cc':r.s?'#c9a24a':'#4a4038'}" stroke-width="7"/>${[0,60,120,180,240,300].map(a=>{const[x,y]=pt(40,a);return`<circle cx="${x}" cy="${y}" r="2.6" fill="#d8d2c4"/>`}).join('')}</g>`;
    if(i===CR)over+=`<g transform="translate(${r.x} ${r.y-60})"><path d="M-22 10V-8L-11 2L0 -14L11 2L22 -8V10Z" fill="#e2b84f" stroke="#3b2c1c" stroke-width="2.5" stroke-linejoin="round"/><path d="M-22 4H22" stroke="#9a2f27" stroke-width="3"/><circle cy="-15" r="3" fill="#e2b84f" stroke="#3b2c1c" stroke-width="1.5"/></g>`;
-   else if(r.s&&!r.lm)over+=`<g transform="translate(${r.x} ${r.y-58})"><path d="M-12 16V-6H-15V-16H-9V-11H-3V-16H3V-11H9V-16H15V-6H12V16Z" fill="#aaa391" stroke="#2a1f16" stroke-width="2.5" stroke-linejoin="round"/><path d="M-4 16V9a4 4 0 0 1 8 0V16Z" fill="#2a1f16"/><path d="M-12 -6H12" stroke="#c9a24a" stroke-width="2"/>${o!==null?`<path d="M0 -16V-32" stroke="#2a1f16" stroke-width="2"/><path class="flag" d="M1 -32H15L11 -27L15 -22H1Z" fill="${P[o].color}" stroke="#1a130d" stroke-width="1.2"/>`:''}</g>`}
+   else if(r.s&&!r.lm)fxl+=`<g transform="translate(${r.x} ${r.y-58})"><path d="M-12 16V-6H-15V-16H-9V-11H-3V-16H3V-11H9V-16H15V-6H12V16Z" fill="#aaa391" stroke="#2a1f16" stroke-width="2.5" stroke-linejoin="round"/><path d="M-4 16V9a4 4 0 0 1 8 0V16Z" fill="#2a1f16"/><path d="M-12 -6H12" stroke="#c9a24a" stroke-width="2"/>${o!==null?`<path d="M0 -16V-32" stroke="#2a1f16" stroke-width="2"/><path class="flag" d="M1 -32H15L11 -27L15 -22H1Z" fill="${P[o].color}" stroke="#1a130d" stroke-width="1.2"/>`:''}</g>`}
   if(r.lm)over+=`<g transform="translate(${r.x} ${r.y-56})"><circle r="15" fill="#1a2a30" stroke="#8fb6cc" stroke-width="2.5"/><g transform="scale(.95)">${icG(r.lm,'#bfe0f0',2.2)}</g></g>`;
   if(c>=0&&siegeBy(c)>=0)over+=`<text x="${r.x}" y="${r.y+84}" text-anchor="middle" fill="#ff8a78" stroke="#1a130d" stroke-width="4" paint-order="stroke" font-family="Grenze,serif" font-weight="700" font-size="16">besieged by ${esc(P[siegeBy(c)].name)}</text>`;
   if(slide&&prevS.own[i]!==o&&o!==null&&c<0)over+=`<circle class="cap" cx="${r.x}" cy="${r.y}" r="44" fill="none" stroke="${P[o].color}" stroke-width="7"/>`;
@@ -454,7 +462,7 @@ function mapSVG(view){
     g+=`<circle cx="${cx}" cy="${y}" r="11" fill="${vis?'#efe3c6':'#2b2119'}" stroke="${vis?'#1a130d':'#c9a24a'}" stroke-width="1.8"${mine?' stroke-dasharray="3 2"':''}/><text x="${cx}" y="${y+5.5}" text-anchor="middle" font-family="Grenze,serif" font-weight="700" font-size="16" fill="${vis?'#2a1f16':mine?'#f0cf72':'#9c8866'}">${vis||mine?ch.v:'?'}</text>`});
    const ps=slide&&prevS.stacks.find(x=>x.id===s.id),mv=ps&&ps.r!==s.r?` class="slide" style="--dx:${R[ps.r].x-r.x}px;--dy:${R[ps.r].y-r.y}px"`:'';
    over+=`<g${mv}>${g}</g>`})});
- h+=terr+`<g filter="url(#grain)">${shapes}</g>`;
+ const stat=h+terr+`<g filter="url(#grain)">${shapes}</g><rect x="${-VB}" y="${-VB}" width="${2*VB}" height="${2*VB}" fill="url(#vig)"/>`;
  const arrows=view==='reveal'?S.stacks:view==='private'?S.stacks.filter(s=>s.o===me):[],anim=view==='reveal';let ak=0;
  arrows.forEach(s=>{if(s.ord.t==='hold'||s.ord.to==null)return;const a=R[s.r],b=R[s.ord.to],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),k=48/L;
   const d=`x1="${a.x+dx*k}" y1="${a.y+dy*k}" x2="${b.x-dx*k}" y2="${b.y-dy*k}"`,sup=s.ord.t==='sup',dash=sup?'stroke-dasharray="12 9"':'';
@@ -465,9 +473,9 @@ function mapSVG(view){
   taps+=`<circle class="actring" cx="${ar.x}" cy="${ar.y}" r="52" fill="none" stroke="#ffd76a" stroke-width="5"/>`;
   if(o.t!=='trib')opts.forEach(r=>{const q=R[r],on=(o.t==='move'||sup)&&o.to===r;
    taps+=`<g class="tgt${on?' on':''}" data-tap="${r}" role="button" aria-label="${(sup?'Support at ':'Move to ')+esc(rn(r))}"><circle cx="${q.x}" cy="${q.y}" r="58" fill="#ffd76a" fill-opacity="${on?.28:.1}" stroke="${sup?'#9fd0ff':'#ffd76a'}" stroke-width="${on?7:4}" ${on?'':'stroke-dasharray="10 7"'}/></g>`})}
- return h+over+taps+`<rect x="${-VB}" y="${-VB}" width="${2*VB}" height="${2*VB}" fill="url(#vig)" pointer-events="none"/>`}
+ return {s:stat,d:h+over,f:fxl+taps}}
 let tapOn=false,actId=null;
-$('map').addEventListener('click',e=>{const g=e.target.closest('[data-tap]');if(!g||!tapOn)return;const s=S.stacks.find(x=>x.id===actId&&x.o===me);if(!s)return;const r=+g.dataset.tap;
+$('mw').addEventListener('click',e=>{const g=e.target.closest('[data-tap]');if(!g||!tapOn)return;const s=S.stacks.find(x=>x.id===actId&&x.o===me);if(!s)return;const r=+g.dataset.tap;
  if(s.ord.t!=='move'&&s.ord.t!=='sup')s.ord={t:'move',to:r};else s.ord.to=r;AU.sfx('tick');render()});
 /* the lobby map: seats light up as players join */
 const newSeed=()=>Math.floor(Math.random()*1e9);
