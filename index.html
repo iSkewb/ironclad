@@ -65,9 +65,6 @@ details{padding:4px 0}summary{cursor:pointer;font-family:Grenze,serif;font-weigh
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;overflow:hidden;box-shadow:inset 0 -10px 0 -4px #c9a24a22}
 .ttl{display:flex;align-items:center;gap:14px}.emb{width:58px;height:58px;flex:none;filter:drop-shadow(0 3px 0 #0008)}
 .ttl,.hctl{position:relative;z-index:1}.hctl{display:flex;gap:6px}.hctl button{min-height:40px;padding:4px 12px;font-size:15px}.hctl button[aria-pressed=false]{opacity:.55}
-.hship{will-change:transform;position:absolute;bottom:2px;left:-90px;width:80px;opacity:.3;pointer-events:none;animation:sail 75s steps(450) infinite}
-@keyframes sail{to{transform:translateX(calc(100vw + 180px))}}
-.hship g{animation:bob 2.6s ease-in-out infinite alternate}
 #mw{overflow:hidden;border-radius:14px}
 #ban{position:absolute;left:50%;top:40%;width:92%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;opacity:0}
 #ban.show{animation:ban 2.4s ease-out both}
@@ -132,7 +129,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 </style>
 <header><div class="ttl"><svg class="emb" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="29" fill="#6a5139" stroke="#2a1f16" stroke-width="3"/><path d="M-27 -9H27M-27 9H27" stroke="#43331f" stroke-width="2"/><path d="M0 -29V29M-29 0H29" stroke="#9a2f27" stroke-width="7"/><circle r="27" fill="none" stroke="#c9a24a" stroke-width="3"/><circle r="8" fill="#c9a24a" stroke="#2a1f16" stroke-width="2.5"/><g fill="#efe6d2"><circle cx="0" cy="-23" r="1.8"/><circle cx="0" cy="23" r="1.8"/><circle cx="-23" cy="0" r="1.8"/><circle cx="23" cy="0" r="1.8"/></g></svg><div><h1>Ironclad</h1><p id="sub">Secret orders, bluffing armies, deals nobody has to keep</p></div></div>
 <div class="hctl"><button id="mus" aria-pressed="true">Music</button><button id="sfx" aria-pressed="true">Sound</button></div>
-<svg class="hship" viewBox="-44 -40 88 50" aria-hidden="true"><g><path d="M-40 -2Q-44 -14 -36 -16Q-34 -8 -30 -4H30Q34 -8 36 -16Q44 -14 40 -2Q0 16 -40 -2Z" fill="#efe6d2"/><path d="M0 -4V-38" stroke="#efe6d2" stroke-width="3"/><path d="M-16 -36H16L13 -12H-13Z" fill="#9a2f27" stroke="#efe6d2" stroke-width="2"/><path d="M-16 -24H16M0 -36V-12" stroke="#efe6d2" stroke-width="1.5"/></g></svg></header>
+</header>
 <main><div id="mw"><img id="mapimg" alt=""><svg id="deco" class="mapl lay" aria-hidden="true"></svg><svg id="map" class="mapl" viewBox="-440 -440 880 880" role="img" aria-label="Game map"></svg><svg id="fx" class="mapl lay" aria-hidden="true"></svg><div id="ov" hidden></div><div id="ban" aria-live="polite"></div></div><section id="panel"></section></main>
 <script>
 {
