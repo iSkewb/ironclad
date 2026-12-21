@@ -41,6 +41,10 @@ main{max-width:1640px;margin:0 auto;padding:14px 16px 40px;display:grid;gap:16px
 @media(min-width:1200px){header{padding:8px 16px}header h1{font-size:38px}}
 #side:empty{display:none}#side{display:grid;gap:12px;align-content:start}div.aside:not(.row){display:grid;gap:12px}
 @media(min-width:1200px){main{grid-template-columns:minmax(0,1.8fr) minmax(360px,1fr)}main.three{max-width:2000px;padding-bottom:12px;grid-template-columns:minmax(260px,330px) minmax(0,1fr) minmax(360px,440px)}#side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;scrollbar-width:thin}#mw{position:sticky;top:10px;align-self:start;justify-self:center;width:min(100%,calc(100vh - 128px))}}
+/* laptop screens: slim side columns and a thin header, so the map gets the height of the window */
+@media(min-width:1200px) and (max-width:1750px){main.three{gap:12px;padding:8px 12px;grid-template-columns:clamp(200px,16.5vw,270px) minmax(0,1fr) clamp(320px,24vw,400px)}main.three .card{padding:10px}main.three .card h2{font-size:24px}#side th,#side td{padding:4px 2px;font-size:15px}
+ header:has(+main.three){padding:3px 14px;border-bottom-width:4px}header:has(+main.three) h1{font-size:26px}header:has(+main.three) p{display:none}header:has(+main.three) .emb{height:32px;width:32px}header:has(+main.three) button{min-height:32px;padding:2px 10px}
+ main.three .ords{grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:4px}main.three .ords button{font-size:13px;padding:4px 1px}main.three #mw{top:6px;width:min(100%,calc(100vh - 66px))}}
 /* each layer gets its own GPU layer, so an animation only repaints the small layer it lives in */
 .lay{position:absolute;left:7px;top:7px;width:calc(100% - 14px);height:calc(100% - 14px);pointer-events:none;will-change:transform}#map{will-change:transform}
 #mapimg{position:absolute;left:7px;top:7px;width:calc(100% - 14px);aspect-ratio:1;pointer-events:none;border-radius:8px}
@@ -211,7 +215,7 @@ const H=[Math.cos(a0)*(L-22),Math.sin(a0)*(L-22)];
  MAP={mtn:mtn.map(k=>k.split(',').map(Number)).map(([a,b])=>[P[a],P[b]]),sea:sea.map(k=>k.split(',').map(Number)),deco};
  return true}
 const BAG={0:12,1:14,2:12,3:8,4:5},BAG_X=1.6; // BAG_X sizes the bag so it runs short around round 6-7 on the generated maps
-const CROWN_V=2,TRIB_MAX=3; // The Crown scores this many points a round
+const CROWN_V=2,TRIB_MAX=3,RAID_MAX=1,GIFT_BONUS=2; // The Crown scores this many points a round
 const byScore=()=>S.players.map((p,i)=>i).sort((a,b)=>S.players[a].score-S.players[b].score||a-b); // trailing player first
 const pts=i=>R.reduce((a,r,j)=>a+(r.s&&S.own[j]===i?(j===CR?CROWN_V:1):0),0);
 const ROUNDS=8;
@@ -234,11 +238,11 @@ const OBJ_V=5;
 /* Jarls: each player drafts one leader with a single rule-bending power (not in Basic mode) */
 const JARLS={iron:['Ironside','Win every tied fight','<path d="M-8-9h16v5c0 7-3 11-8 14-5-3-8-7-8-14z"/><circle cy="-1" r="2.5"/>'],
  bers:['Berserker','+1 strength when attacking','<path d="M-7 9L5-5"/><path d="M1-10c8 1 9 6 7 10l-5-2z"/>'],
- stub:['Unbroken','Lose at most 1 chip in a fight','<path d="M-6 10V-5l6-6 6 6v15zM-2 10V5h4v5"/>'],
- seer:['Seer','See hidden enemy chips next to your armies','<path d="M-10 0c5-7 15-7 20 0c-5 7-15 7-20 0z"/><circle r="3"/>'],
- raid:['Raider','Move 2 steps through an empty region','<path d="M-10 2h20l-5 7h-10zM0 2v-12M1-10l7 8h-7z"/>'],
- quart:['Quartermaster','Muster on Strongholds, at full strength','<path d="M-6 10V-10M-6-10h12l-3 4 3 4h-12"/>'],
- gold:['Ring-giver','Tribute any army, +1 bonus chip per gift','<circle cy="2" r="6.5"/><path d="M-3-7l3-3.5 3 3.5-3 3z"/>'],
+ stub:['Unbroken','Lose only your weakest chip in a fight','<path d="M-6 10V-5l6-6 6 6v15zM-2 10V5h4v5"/>'],
+ seer:['Seer','See every hidden chip, start with 1 extra','<path d="M-10 0c5-7 15-7 20 0c-5 7-15 7-20 0z"/><circle r="3"/>'],
+ raid:['Raider','Once a round, a single chip can move 2 steps','<path d="M-10 2h20l-5 7h-10zM0 2v-12M1-10l7 8h-7z"/>'],
+ quart:['Quartermaster','Muster draws 3 chips, at full strength','<path d="M-6 10V-10M-6-10h12l-3 4 3 4h-12"/>'],
+ gold:['Ring-giver','Your first gift each round earns you 2 chips','<circle cy="2" r="6.5"/><path d="M-3-7l3-3.5 3 3.5-3 3z"/>'],
  skald:['Skald','+1 point for every attack you win','<path d="M-6 9h12M-5 9c-4-6-4-14 0-18M5 9c4-6 4-14 0-18M-5-9h10M-2-7v14M2-7v14"/>']};
 const J=(i,k)=>!!S.players[i]&&S.players[i].jarl===k;
 const jg=(k,c,w=2)=>`<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${JARLS[k][2]}</g>`;
@@ -309,13 +313,15 @@ function newGame(list,basic){
  S={seed,gid:Math.random().toString(36).slice(2,8),phase:'orders',round:1,cur:0,nid:1,log:[],bag:[],disc:[],stacks:[],own:R.map(()=>null),
   players:names.map((n,i)=>({name:n,color:COLORS[seats[i]],cap:seats[i],obj:null,score:0,wins:0,tab:list[i].tab}))};
  if(!basic){const kinds=shuffle(['crown','wins','siege',...Array(N).fill('hold')]).slice(0,N);let hi=0;
- S.players.forEach((p,i)=>{const k=kinds[i];p.obj=k==='hold'?{k,r:strong[hi++]}:k==='wins'?{k,n:3}:{k}})}
+ S.players.forEach((p,i)=>{const k=kinds[i];p.obj=k==='hold'?{k,r:strong[hi++]}:k==='wins'?{k,n:5}:{k}})}
  S.basic=!!basic;
  if(!basic){let pool=[];S.players.forEach(p=>{if(pool.length<2)pool=shuffle(Object.keys(JARLS));p.offer=[pool.pop(),pool.pop()]});S.phase='jarl'}
  for(const v in BAG)for(let k=0;k<Math.round(BAG[v]*N/3*BAG_X);k++)S.bag.push(+v);shuffle(S.bag);
  S.players.forEach((p,i)=>{S.own[p.cap]=i;S.stacks.push({id:S.nid++,o:i,r:p.cap,chips:shuffle([0,1,2,3].map(v=>({v,u:false})).concat(draw())),ord:{t:'hold'}})});
  S.log=['Each player starts with 5 chips in their Hall: 0, 1, 2, 3 and one random chip.'];commit()}
 
+/* the Seer's extra starting chip, dealt once every Jarl is known */
+function jarlStart(){S.players.forEach((p,i)=>{if(J(i,'seer'))S.stacks.find(s=>s.o===i).chips.push(...drawN(1))})}
 function startRound(){
  S.round++;S.log=[];if(S.disc.length){S.bag=shuffle(S.bag.concat(S.disc));S.disc=[]}
  const top=Math.max(...S.players.map(p=>p.score)),lead=S.players.filter(p=>p.score===top).length===1&&top>0?S.players.findIndex(p=>p.score===top):-1;
@@ -329,20 +335,22 @@ function place(i,r){const p=S.players[i];if(!p.pend?.length)return;let s=S.stack
 const posts=i=>siegeBy(i)>=0?R.map((r,j)=>j).filter(j=>S.own[j]===i&&j!==S.players[i].cap):[S.players[i].cap,...R.map((r,j)=>j).filter(j=>R[j].s&&S.own[j]===i)];
 function autoPlace(i){const p=S.players[i];if(!p.pend?.length)return;const q=posts(i);if(q.length)place(i,q[0]);else{p.pend.forEach(c=>S.disc.push(c.v));p.pend=[]}}
 const str=s=>s.ord.t==='mus'&&s.r!==S.players[s.o].cap&&!J(s.o,'quart')?Math.floor(sum(s)/2):sum(s);
+const far=s=>s.ord.t==='move'&&!ADJ[s.r].includes(s.ord.to); // the Raider's 2-step move, one army a round
 function legalMoves(s){const ok=r=>{const c=capOf(r);return c<0||c===s.o},a=ADJ[s.r].filter(ok);
- if(J(s.o,'raid'))ADJ[s.r].forEach(m=>{if(capOf(m)>=0||S.stacks.some(x=>x.r===m&&x.o!==s.o&&x.chips.length))return;ADJ[m].forEach(r=>{if(r!==s.r&&ok(r)&&!a.includes(r))a.push(r)})});return a}
+ if(J(s.o,'raid')&&s.chips.length<=RAID_MAX&&!S.stacks.some(x=>x!==s&&x.o===s.o&&far(x)))ADJ[s.r].forEach(m=>{if(capOf(m)>=0||S.stacks.some(x=>x.r===m&&x.o!==s.o&&x.chips.length))return;ADJ[m].forEach(r=>{if(r!==s.r&&ok(r)&&!a.includes(r))a.push(r)})});return a}
 
 function resolve(){
  const log=[],done=new Set(),mu=new Set(),sc0=S.players.map(p=>p.score),own0=[...S.own];S.ev=[];
- for(const s of [...S.stacks].sort((a,b)=>a.id-b.id))if(s.ord.t==='mus'){if(mu.has(s.o)||s.r===S.players[s.o].cap||(R[s.r].s&&!J(s.o,'quart')))s.ord={t:'hold'};else mu.add(s.o)}
- for(const s of [...S.stacks])if(s.ord.t==='trib'){const to=s.ord.for;if(to==null||to===s.o||!S.players[to]||!s.chips.length||(s.chips.length>TRIB_MAX&&!J(s.o,'gold'))){s.ord={t:'hold'};continue}
+ for(const s of [...S.stacks].sort((a,b)=>a.id-b.id))if(s.ord.t==='mus'){if(mu.has(s.o)||s.r===S.players[s.o].cap||R[s.r].s)s.ord={t:'hold'};else mu.add(s.o)}
+ const lr=new Set(),gv=new Set();for(const s of [...S.stacks].sort((a,b)=>a.id-b.id))if(far(s)){if(J(s.o,'raid')&&s.chips.length<=RAID_MAX&&!lr.has(s.o))lr.add(s.o);else s.ord={t:'hold'}}
+ for(const s of [...S.stacks])if(s.ord.t==='trib'){const to=s.ord.for;if(to==null||to===s.o||!S.players[to]||!s.chips.length||s.chips.length>TRIB_MAX){s.ord={t:'hold'};continue}
   const cap=S.players[to].cap,n=s.chips.length,h={id:S.nid++,o:to,r:cap,chips:[],ord:{t:'hold'}};S.stacks.push(h); // a gift is its own army that holds this round
-  h.chips.push(...s.chips.map(c=>({v:c.v,u:false})));s.chips=[];s.ord={t:'hold'};const bn=J(s.o,'gold')?drawN(1):[];h.chips.push(...bn);S.ev.push({k:'trib',o:s.o,to,n:n+bn.length});log.push(`<b>Tribute:</b> ${pname(s.o)} sends ${pname(to)} ${n} chip${n===1?'':'s'} from ${rn(s.r)}${bn.length?', plus 1 bonus chip (Ring-giver)':''}.`)}
+  h.chips.push(...s.chips.map(c=>({v:c.v,u:false})));s.chips=[];s.ord={t:'hold'};const gd=J(s.o,'gold')&&!gv.has(s.o),bn=gd?drawN(GIFT_BONUS):[];if(gd)gv.add(s.o);if(bn.length)S.stacks.push({id:S.nid++,o:s.o,r:S.players[s.o].cap,chips:bn,ord:{t:'hold'}});S.ev.push({k:'trib',o:s.o,to,n});log.push(`<b>Tribute:</b> ${pname(s.o)} sends ${pname(to)} ${n} chip${n===1?'':'s'} from ${rn(s.r)}${bn.length?` and draws ${bn.length} (Ring-giver)`:''}.`)}
  S.stacks=S.stacks.filter(s=>s.chips.length);
  for(const a of S.stacks)for(const b of S.stacks){if(a.o===b.o||done.has(a.id)||a.ord.t!=='move'||b.ord.t!=='move'||a.ord.to!==b.r||b.ord.to!==a.r)continue;
   done.add(a.id);done.add(b.id);const x=sum(a)+(J(a.o,'bers')?1:0),y=sum(b)+(J(b.o,'bers')?1:0),ia=J(a.o,'iron'),ib=J(b.o,'iron'),lose=x>y?[b]:y>x?[a]:ia&&!ib?[b]:ib&&!ia?[a]:[a,b];
   [a,b].forEach(s=>s.chips.forEach(c=>c.u=true));
-  lose.forEach(s=>{let bi=0;s.chips.forEach((c,i)=>{if(c.v>s.chips[bi].v)bi=i});S.disc.push(s.chips.splice(bi,1)[0].v);s.ord={t:'hold'}});
+  lose.forEach(s=>{let bi=0;s.chips.forEach((c,i)=>{if(J(s.o,'stub')?c.v<s.chips[bi].v:c.v>s.chips[bi].v)bi=i});S.disc.push(s.chips.splice(bi,1)[0].v);s.ord={t:'hold'}});
   log.push(`<b>Head-on clash between ${rn(a.r)} and ${rn(b.r)}:</b> ${pname(a.o)} ${x} vs ${pname(b.o)} ${y} → ${lose.length===2?'both are thrown back':pname(lose[0].o)+' is thrown back'}.`)}
  const st=S.stacks.filter(s=>s.chips.length),movers=st.filter(s=>s.ord.t==='move');
  const cut=new Set(st.filter(s=>s.ord.t==='sup'&&movers.some(m=>m.ord.to===s.r&&m.o!==s.o&&sum(m)>0)).map(s=>s.id));
@@ -370,7 +378,7 @@ function resolve(){
  for(const[T,{F,W,D}]of res){if(F.size<2||(W===null&&D===null))continue;if(W!==null&&W!==D){S.players[W].wins=(S.players[W].wins||0)+1;if(J(W,'skald')){S.players[W].score+=1;log.push(`${pname(W)} gains 1 point (Skald).`)}}
   const top=Math.max(...[...F.values()].map(f=>f.tot));
   for(const[o,f]of F){if(o===W)continue;const n=J(o,'stub')?1:1+Math.floor((top-f.tot)/3);if(n>1)log.push(`${pname(o)} loses by ${top-f.tot} at ${rn(T)} and gives up ${n} chips.`);
-   for(let k=0;k<n;k++){let best=null;for(const s of f.st)s.chips.forEach((c,i)=>{if(!best||c.v>best.c.v)best={s,i,c}});
+   for(let k=0;k<n;k++){let best=null;for(const s of f.st)s.chips.forEach((c,i)=>{if(!best||(J(o,'stub')?c.v<best.c.v:c.v>best.c.v))best={s,i,c}});
     if(best){best.s.chips.splice(best.i,1);S.disc.push(best.c.v)}}}}
  const from=new Map(movers.map(m=>[m.id,m.r])),start=new Map(st.map(s=>[s.id,s.r]));
  for(const m of movers)if(res.get(m.ord.to).W===m.o)m.r=m.ord.to;
@@ -380,7 +388,7 @@ function resolve(){
  for(const[T,{F,W,D}]of res)if(W!==null&&D!==null&&W!==D)F.get(D).st.filter(s=>!from.has(s.id)&&s.r===T).forEach(retreat);
  for(const m of movers)if(m.r===from.get(m.id)&&st.some(x=>x.r===m.r&&x.o!==m.o&&x.chips.length))retreat(m);
  S.stacks=st.filter(s=>s.chips.length);
- for(const s of [...S.stacks].sort((a,b)=>S.players[a.o].score-S.players[b.o].score||a.o-b.o))if(s.ord.t==='mus'&&s.r===start.get(s.id)&&s.r!==S.players[s.o].cap){const g=drawN(2);s.chips.push(...g);if(g.length)S.ev.push({k:'mus',o:s.o,r:s.r,n:g.length});log.push(g.length?`${pname(s.o)} mustered ${g.length} chip${g.length>1?'s':''} at ${rn(s.r)}.`:`${pname(s.o)} tried to muster, but the bag is empty.`)}
+ for(const s of [...S.stacks].sort((a,b)=>S.players[a.o].score-S.players[b.o].score||a.o-b.o))if(s.ord.t==='mus'&&s.r===start.get(s.id)&&s.r!==S.players[s.o].cap){const g=drawN(J(s.o,'quart')?3:2);s.chips.push(...g);if(g.length)S.ev.push({k:'mus',o:s.o,r:s.r,n:g.length});log.push(g.length?`${pname(s.o)} mustered ${g.length} chip${g.length>1?'s':''} at ${rn(s.r)}.`:`${pname(s.o)} tried to muster, but the bag is empty.`)}
  for(const s of st)if(s.ord.t==='mus'&&s.chips.length&&s.r!==start.get(s.id))log.push(`${pname(s.o)}'s muster at ${rn(start.get(s.id))} failed: driven out.`);
  R.forEach((r,i)=>{if(capOf(i)>=0)return;const os=new Set(S.stacks.filter(s=>s.r===i).map(s=>s.o));if(os.size===1)S.own[i]=[...os][0]});
  const mult=S.round===ROUNDS?2:1;
@@ -455,7 +463,7 @@ function mapSVG(view){
   const label=c>=0?(P[c].name?P[c].name+"'s Hall":'Open Hall'):r.n;
   {const fz=VB>500?21:18,lw=Math.round(label.length*fz*.5+18);lab+=`<rect x="${r.x-lw/2}" y="${r.y+64-fz+1}" width="${lw}" height="${fz+8}" rx="${(fz+8)/2}" fill="#1a130d" fill-opacity=".6"/>`+`<text x="${r.x}" y="${r.y+64}" text-anchor="middle" fill="#f1e8d4" stroke="#1a130d" stroke-width="4" paint-order="stroke" font-family="Grenze,serif" font-weight="700" font-size="${VB>500?21:18}">${esc(label)}</text>`;}
   S.stacks.filter(s=>s.r===i).forEach((s,k,arr)=>{const y=r.y+(c>=0?6:0)-(arr.length-1)*15+k*30;
-   const tw=me>=0&&(R.some((q,j)=>q.lm==='tower'&&S.own[j]===me&&(j===i||ADJ[j].includes(i)))||(J(me,'seer')&&S.stacks.some(x=>x.o===me&&(x.r===i||ADJ[x.r].includes(i)))));
+   const tw=me>=0&&(R.some((q,j)=>q.lm==='tower'&&S.own[j]===me&&(j===i||ADJ[j].includes(i)))||J(me,'seer'));
    const n=s.chips.length,gap=n>6?15:21,w=(n-1)*gap+30,x0=r.x-w/2;
    let g=`<rect x="${x0}" y="${y-15}" width="${w}" height="30" rx="15" fill="${P[s.o].color}" stroke="#1a130d" stroke-width="2.5"/>`;
    s.chips.forEach((ch,j)=>{const cx=x0+15+j*gap,vis=ch.u||(tw&&s.o!==me),mine=s.o===me&&!vis;
@@ -485,7 +493,7 @@ function lobbyMap(seats,seed){const n=Math.max(3,Math.min(6,seats.length||4)),cu
 
 function scores(){return `<table><tr><th>Player</th><th>Strongholds</th><th>Points</th></tr>${S.players.map((p,i)=>`<tr><td>${pname(i)} ${p.jarl?`<span title="${JARLS[p.jarl][0]}: ${JARLS[p.jarl][1]}">${jic(p.jarl,18)}</span>`:''}</td><td>${held(i)}</td><td>${p.score}</td></tr>`).join('')}</table>`}
 
-function ordText(s){const o=s.ord;return o.t==='mus'?`musters at ${rn(s.r)} (half strength)`:o.t==='hold'?`holds ${rn(s.r)}`:o.t==='move'?`moves ${rn(s.r)} → ${rn(o.to)}`:o.t==='trib'?`pays ${pname(o.for)} a tribute of ${s.chips.length} chip${s.chips.length===1?'':'s'} from ${rn(s.r)}`:`supports ${pname(o.for)} at ${rn(o.to)} (from ${rn(s.r)})`}
+function ordText(s){const o=s.ord;return o.t==='mus'?`musters at ${rn(s.r)}${J(s.o,'quart')?'':' (half strength)'}`:o.t==='hold'?`holds ${rn(s.r)}`:o.t==='move'?`moves ${rn(s.r)} → ${rn(o.to)}`:o.t==='trib'?`pays ${pname(o.for)} a tribute of ${s.chips.length} chip${s.chips.length===1?'':'s'} from ${rn(s.r)}`:`supports ${pname(o.for)} at ${rn(o.to)} (from ${rn(s.r)})`}
 
 const host=()=>lobby.host===TAB;
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -507,7 +515,7 @@ function commit(){lastV=null;lastRaw=JSON.stringify(S);roomRef.set({phase:'game'
 const jarlSub=t=>{const x=subs[t];return x&&x.gid===S.gid&&x.round===0&&JARLS[x.jarl]?x.jarl:null};
 function jarlSent(){const p=S.players[me];if(!p)return null;const x=jarlSub(TAB);if(x)return x;const l=ss('ic-jarl').split(':');return l[0]===S.gid&&p.offer.includes(l[1])?l[1]:null}
 function maybeJarl(force){if(!host()||!S||S.phase!=='jarl')return;if(!force&&!S.players.every(p=>jarlSub(p.tab)))return;
- S.players.forEach(p=>{const k=jarlSub(p.tab);p.jarl=k&&p.offer.includes(k)?k:p.offer[0]});S.phase='orders';commit()}
+ S.players.forEach(p=>{const k=jarlSub(p.tab);p.jarl=k&&p.offer.includes(k)?k:p.offer[0]});jarlStart();S.phase='orders';commit()}
 const jarlsCard=()=>S.players.some(p=>p.jarl)?`<div class="card"><div class="jrow">${S.players.map((p,i)=>`<span style="color:${p.color};font-weight:700">${esc(p.name)}</span>${jbadge(i)}`).map(x=>`<span>${x}</span>`).join('')}</div></div>`:'';
 async function maybeMerge(){
  if(!host()||!S||S.phase!=='orders'||merged===S.gid+S.round)return;
@@ -575,7 +583,7 @@ function celebrate(){const w=S.players.reduce((b,p)=>p.score>b.score?p:b);banner
 let lastPK='',sealK='';
 function onPhase(){const pk=S?S.gid+'|'+S.round+'|'+S.phase:ROOM?'lobby':'title';if(pk===lastPK)return;const first=!lastPK;lastPK=pk;
  if(!S){AU.mood('calm');return}const ph=S.phase;
- AU.mood(ph==='orders'?'tense':ph==='reveal'||ph==='results'||ph==='end'?'battle':'calm');if(first)return;
+ AU.mood(ph==='orders'?'tense':ph==='reveal'||ph==='results'||ph==='end'?'battle':'calm');if(first)return;if(wide.matches)scrollTo(0,0);
  if(ph==='talk'){banner('Round '+S.round,S.round===ROUNDS?'Final round · scores count double':'Parley · make deals, make threats');AU.sfx('horn')}
  else if(ph==='orders'){banner('Round '+S.round,S.round===ROUNDS?'Final round · scores count double':'Talk it out, then lock in your orders');AU.sfx('horn')}
  else if(ph==='jarl'){banner('Choose your Jarl','One power for the whole game');AU.sfx('horn')}
@@ -709,8 +717,8 @@ ${S.basic?'':`<p><b>Jarls:</b> at the start everyone picks one of two leaders, e
   mine.map(s=>{const twins=mine.filter(x=>x!==s&&x.r===s.r),mv=legalMoves(s),o=s.ord;
    const tgt=o.t==='hold'||o.t==='mus'||o.t==='trib'?'':`<div class="pick" role="group" aria-label="Target">${(o.t==='move'?mv:ADJ[s.r]).map(r=>`<button data-oto="${s.id}:${r}" aria-pressed="${o.to===r}">${R[r].s?ico('strong',15)+' ':''}${rn(r)}</button>`).join('')}</div>`;
    const who=o.t==='sup'||o.t==='trib'?`<div class="pick" role="group" aria-label="${o.t==='sup'?'Support':'Pay'} which player">${S.players.map((q,i)=>o.t==='trib'&&i===me?'':`<button data-ofor="${s.id}:${i}" aria-pressed="${o.for===i}" style="color:${q.color}"><svg viewBox="-12 -12 24 24" width="18" height="18" aria-hidden="true">${sig(i,0,0,1,q.color)}</svg>${esc(q.name)}</button>`).join('')}</div>`:'';
-   const canMus=s.r!==p.cap&&(!R[s.r].s||J(me,'quart'))&&!mine.some(x=>x!==s&&x.ord.t==='mus');
-   const OB=[['hold','hold','Hold','Stay and defend'],['move','move','Move','Move to a neighbor'],['sup','sup','Support','Add strength to a fight next door'],...(canMus?[['mus','mus','Muster','+2 chips, but defend at half strength']]:[]),...(s.chips.length<=TRIB_MAX||J(me,'gold')?[['trib','trib','Tribute','Give these chips to another player']]:[])];
+   const canMus=s.r!==p.cap&&!R[s.r].s&&!mine.some(x=>x!==s&&x.ord.t==='mus');
+   const OB=[['hold','hold','Hold','Stay and defend'],['move','move','Move','Move to a neighbor'],['sup','sup','Support','Add strength to a fight next door'],...(canMus?[['mus','mus','Muster',J(me,'quart')?'+3 chips, at full strength':'+2 chips, but defend at half strength']]:[]),...(s.chips.length<=TRIB_MAX?[['trib','trib','Tribute','Give these chips to another player']]:[])];
    return `<div class="card army${s.id===actId?' act':''}" data-army="${s.id}"><div class="row" style="justify-content:space-between"><b>${rn(s.r)}</b><span class="tag" title="Strength">${ico('str',15)} ${sum(s)}</span></div><div class="row" style="margin:8px 0">${s.chips.map((c,i)=>`<label class="tk ${c.u?'':'dn mine'}" title="${c.u?'Seen by everyone':'Hidden from others'}">${s.chips.length>1?`<input type="checkbox" data-split="${s.id}" value="${i}" aria-label="Pick chip ${c.v}">`:''}${c.v}</label>`).join('')}<span class="row" style="margin-left:auto;gap:6px">${s.chips.length>1?`<button data-dosplit="${s.id}" title="Split the picked chips into a new army">${ico('split',16)} Split</button>`:''}${twins.length?`<button data-merge="${s.id}" title="Merge your armies here">${ico('merge',16)} Merge</button>`:''}</span></div>
    <div class="ords" role="group" aria-label="Order">${OB.map(([v,ic,l,t])=>`<button data-ot="${s.id}:${v}" aria-pressed="${o.t===v}" title="${t}"><span class="oi">${ico(ic,24)}</span>${l}</button>`).join('')}</div>${tgt}${who}</div>`}).join('')+
   `<button class="go" id="lock">Lock in orders</button>`+extras(freshD);
