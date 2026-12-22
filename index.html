@@ -240,7 +240,7 @@ const JARLS={iron:['Ironside','Win every tied fight','<path d="M-8-9h16v5c0 7-3 
  bers:['Berserker','+1 strength when attacking','<path d="M-7 9L5-5"/><path d="M1-10c8 1 9 6 7 10l-5-2z"/>'],
  stub:['Unbroken','Lose only your weakest chip in a fight','<path d="M-6 10V-5l6-6 6 6v15zM-2 10V5h4v5"/>'],
  seer:['Seer','See every hidden chip, start with 1 extra','<path d="M-10 0c5-7 15-7 20 0c-5 7-15 7-20 0z"/><circle r="3"/>'],
- raid:['Raider','Once a round, a single chip can move 2 steps','<path d="M-10 2h20l-5 7h-10zM0 2v-12M1-10l7 8h-7z"/>'],
+ raid:['Raider','Once a round, a single chip can move 2 steps (with 5-6 players, not onto a stronghold)','<path d="M-10 2h20l-5 7h-10zM0 2v-12M1-10l7 8h-7z"/>'],
  quart:['Quartermaster','Muster draws 3 chips, at full strength','<path d="M-6 10V-10M-6-10h12l-3 4 3 4h-12"/>'],
  gold:['Ring-giver','Your first gift each round earns you 2 chips','<circle cy="2" r="6.5"/><path d="M-3-7l3-3.5 3 3.5-3 3z"/>'],
  skald:['Skald','+1 point for every attack you win','<path d="M-6 9h12M-5 9c-4-6-4-14 0-18M5 9c4-6 4-14 0-18M-5-9h10M-2-7v14M2-7v14"/>']};
@@ -337,7 +337,7 @@ function autoPlace(i){const p=S.players[i];if(!p.pend?.length)return;const q=pos
 const str=s=>s.ord.t==='mus'&&s.r!==S.players[s.o].cap&&!J(s.o,'quart')?Math.floor(sum(s)/2):sum(s);
 const far=s=>s.ord.t==='move'&&!ADJ[s.r].includes(s.ord.to); // the Raider's 2-step move, one army a round
 function legalMoves(s){const ok=r=>{const c=capOf(r);return c<0||c===s.o},a=ADJ[s.r].filter(ok);
- if(J(s.o,'raid')&&s.chips.length<=RAID_MAX&&!S.stacks.some(x=>x!==s&&x.o===s.o&&far(x)))ADJ[s.r].forEach(m=>{if(capOf(m)>=0||S.stacks.some(x=>x.r===m&&x.o!==s.o&&x.chips.length))return;ADJ[m].forEach(r=>{if(r!==s.r&&ok(r)&&!a.includes(r))a.push(r)})});return a}
+ if(J(s.o,'raid')&&s.chips.length<=RAID_MAX&&!S.stacks.some(x=>x!==s&&x.o===s.o&&far(x)))ADJ[s.r].forEach(m=>{if(capOf(m)>=0||S.stacks.some(x=>x.r===m&&x.o!==s.o&&x.chips.length))return;ADJ[m].forEach(r=>{if(r!==s.r&&ok(r)&&!(R[r].s&&S.players.length>=5)&&!a.includes(r))a.push(r)})});return a}
 
 function resolve(){
  const log=[],done=new Set(),mu=new Set(),sc0=S.players.map(p=>p.score),own0=[...S.own];S.ev=[];
